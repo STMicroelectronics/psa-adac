@@ -1,5 +1,5 @@
 #
-# Copyright (c) 2020 Arm Limited. All rights reserved.
+# Copyright (c) 2020-2022 Arm Limited. All rights reserved.
 # SPDX-License-Identifier: BSD-3-Clause
 #
 
@@ -33,4 +33,11 @@ target_link_libraries(psa_adac_core
 install(DIRECTORY
         ${CMAKE_CURRENT_SOURCE_DIR}/include/
     DESTINATION ${PSA_ADAC_INSTALL_PATH}/include
+)
+
+add_library(psa_adac_config INTERFACE)
+
+target_include_directories(psa_adac_config
+    INTERFACE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/
 )
