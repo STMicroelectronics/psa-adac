@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020 Arm Limited. All rights reserved.
+ * Copyright (c) 2020-2022 Arm Limited. All rights reserved.
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
@@ -16,34 +16,34 @@
 #ifdef PSA_ADAC_AUTHENTICATOR_IMPLICIT_TRANSPORT
 
 static inline request_packet_t *authenticator_request_packet_receive(authentication_context_t *auth_ctx) {
-    (void) auth_ctx; // misra-c2012-2.7
+    (void) auth_ctx; /* misra-c2012-2.7 */
     return request_packet_receive();
 }
 
 static inline int authenticator_request_packet_release(authentication_context_t *auth_ctx, request_packet_t *packet) {
-    (void) auth_ctx; // misra-c2012-2.7
+    (void) auth_ctx; /* misra-c2012-2.7 */
     return request_packet_release(packet);
 }
 
 static inline int authenticator_response_packet_release(authentication_context_t *auth_ctx, response_packet_t *packet) {
-    (void) auth_ctx; // misra-c2012-2.7
+    (void) auth_ctx; /* misra-c2012-2.7 */
     return response_packet_release(packet);
 }
 
 static inline response_packet_t *authenticator_response_packet_build(authentication_context_t *auth_ctx,
                                                                      uint16_t status, uint8_t *data, size_t data_size) {
-    (void) auth_ctx; // misra-c2012-2.7
+    (void) auth_ctx; /* misra-c2012-2.7 */
     return response_packet_build(status, data, data_size);
 }
 
 static inline response_packet_t *authenticator_response_packet_lock(authentication_context_t *auth_ctx,
                                                                     size_t *max_data_size) {
-    (void) auth_ctx; // misra-c2012-2.7
+    (void) auth_ctx; /* misra-c2012-2.7 */
     return response_packet_lock(max_data_size);
 }
 
 static inline int authenticator_response_packet_send(authentication_context_t *auth_ctx, response_packet_t *packet) {
-    (void) auth_ctx; // misra-c2012-2.7
+    (void) auth_ctx; /* misra-c2012-2.7 */
     return response_packet_send(packet);
 }
 
@@ -103,14 +103,11 @@ int is_hashed_rotpk_entry(uint8_t key_type, psa_algorithm_t algo, size_t rotpk_s
         if (rotpk_size != 32UL) {
             ret = 0;
         }
-    }
-    /* TODO: PSA_HASH_SIZE remove in mbedtls new version
-    {
-        if (rotpk_size != PSA_HASH_SIZE(algo)) {
+    } else {
+        if (rotpk_size != PSA_HASH_LENGTH(algo)) {
             ret = 0;
         }
     }
-    */
 
     return ret;
 }
@@ -121,7 +118,7 @@ psa_status_t psa_adac_certificate_check(uint8_t *crt, size_t crt_size, rotpk_con
     psa_status_t r = psa_adac_certificate_sanity_check(crt, crt_size);
 
     if (PSA_SUCCESS != r) {
-        // Certificate failed sanity check
+        /* Certificate failed sanity check */
     } else if (is_root != 0) {
         int found = 0;
         for (int i = 0; (i < rotpk_ctx->rotpk_count) && (!found); i++) {
@@ -182,41 +179,47 @@ psa_status_t certificate_check(authentication_context_t *ctx, uint8_t *crt, size
 }
 
 psa_status_t authentication_crt(authentication_context_t *auth_ctx, uint8_t *crt, size_t crt_size) {
-    psa_status_t r = SDP_FAILURE;
+    psa_status_t r = ADAC_FAILURE;
     certificate_header_t *header = (certificate_header_t *) crt;
 
-    if (header->role == SDP_CRT_ROLE_ROOT) {
+    /* Check format version before reading any other fields. */
+    if (header->format_version.major != ADAC_CERT_MAJOR) {
+        PSA_ADAC_LOG_ERR("auth", "Unsupported certificate major version\n");
+        return r;
+    }
+
+    if (header->role == ADAC_CRT_ROLE_ROOT) {
         if ((auth_ctx->state != AUTH_CHALLENGE) && (auth_ctx->state != AUTH_ROT_META)) {
             PSA_ADAC_LOG_ERR("auth", "State inconsistent with receiving a root certificate\n");
 
         } else if (PSA_SUCCESS == certificate_check(auth_ctx, crt, crt_size, 1)) {
             auth_ctx->state = AUTH_ROOT;
-            r = SDP_NEED_MORE_DATA;
+            r = ADAC_NEED_MORE_DATA;
 
             for (size_t i = 0; i < sizeof(auth_ctx->permissions_mask); i++) {
                 auth_ctx->permissions_mask[i] &= header->permissions_mask[i];
             }
         } else {
-            r = SDP_FAILURE; /* [misra-c2012-15.7] */
+            r = ADAC_FAILURE; /* [misra-c2012-15.7] */
         }
-    } else if ((header->role == SDP_CRT_ROLE_INT) || (header->role == SDP_CRT_ROLE_LEAF)) {
+    } else if ((header->role == ADAC_CRT_ROLE_INT) || (header->role == ADAC_CRT_ROLE_LEAF)) {
         if ((auth_ctx->state != AUTH_ROOT) && (auth_ctx->state != AUTH_CHAIN)) {
             PSA_ADAC_LOG_ERR("auth", "State inconsistent with receiving an intermediate or leaf certificate\n");
         } else if (PSA_SUCCESS == certificate_check(auth_ctx, crt, crt_size, 0)) {
-            auth_ctx->state = (header->role == SDP_CRT_ROLE_INT) ? AUTH_CHAIN : AUTH_LEAF;
-            r = SDP_NEED_MORE_DATA;
+            auth_ctx->state = (header->role == ADAC_CRT_ROLE_INT) ? AUTH_CHAIN : AUTH_LEAF;
+            r = ADAC_NEED_MORE_DATA;
 
             for (size_t i = 0; i < sizeof(auth_ctx->permissions_mask); i++) {
                 auth_ctx->permissions_mask[i] &= header->permissions_mask[i];
             }
         } else {
-            r = SDP_FAILURE; /* [misra-c2012-15.7] */
+            r = ADAC_FAILURE; /* [misra-c2012-15.7] */
         }
     } else {
         PSA_ADAC_LOG_ERR("auth_crt", "Inconsistent certificate role\n");
     }
 
-    if (r == SDP_FAILURE) {
+    if (r == ADAC_FAILURE) {
         PSA_ADAC_LOG_ERR("auth_crt", "Authentication failure\n");
         auth_ctx->state = AUTH_FAILURE;
     }
@@ -229,8 +232,15 @@ psa_status_t authentication_token(authentication_context_t *auth_ctx, uint8_t *t
     size_t tbs_size;
     psa_algorithm_t hash_algo;
     psa_algorithm_t sig_algo;
-    psa_status_t r = SDP_FAILURE;
+    psa_status_t r = ADAC_FAILURE;
     uint8_t *sig;
+    token_header_t *header = (token_header_t *) token;
+
+    /* Check format version before reading any other fields. */
+    if (header->format_version.major != ADAC_TOKEN_MAJOR) {
+        PSA_ADAC_LOG_ERR("auth", "Unsupported token major version\n");
+        return r;
+    }
 
     if ((auth_ctx->state != AUTH_ROOT) && (auth_ctx->state != AUTH_LEAF)) {
         PSA_ADAC_LOG_ERR("auth", "State inconsistent with receiving a token\n");
@@ -247,19 +257,18 @@ psa_status_t authentication_token(authentication_context_t *auth_ctx, uint8_t *t
         PSA_ADAC_LOG_ERR("auth", "Invalid token signature\n");
     } else {
         PSA_ADAC_LOG_INFO("auth", "Authentication successful\n");
-        token_header_t *header = (token_header_t *) token;
         for (size_t i = 0; i < sizeof(auth_ctx->permissions_mask); i++) {
             auth_ctx->permissions_mask[i] &= header->requested_permissions[i];
         }
 
-        // Should it be allowed to fail?
+        /* TODO: report failures while applying permissions */
         psa_adac_apply_permissions(auth_ctx->permissions_mask);
 
-        r = SDP_SUCCESS;
+        r = ADAC_SUCCESS;
         auth_ctx->state = AUTH_SUCCESS;
     }
 
-    if (r == SDP_FAILURE) {
+    if (r == ADAC_FAILURE) {
         auth_ctx->state = AUTH_FAILURE;
     }
     return r;
@@ -268,11 +277,13 @@ psa_status_t authentication_token(authentication_context_t *auth_ctx, uint8_t *t
 response_packet_t *authentication_response(authentication_context_t *auth_ctx, request_packet_t *request) {
     PSA_ADAC_LOG_DEBUG("auth", "Received Authentication Response (%d)\n", request->data_count * 4);
     psa_tlv_t *fragment = (psa_tlv_t *) &request->data;
-    psa_status_t r = SDP_FAILURE;
+    psa_status_t r = ADAC_FAILURE;
 
-    if ((request->data_count < 1) || (((request->data_count * 4) - 4) < fragment->length_in_bytes)) {
+    if (((request->data_count * 4) < sizeof(psa_tlv_t))
+            || (((request->data_count * 4) - sizeof(psa_tlv_t)) < fragment->length_in_bytes)) {
         auth_ctx->state = AUTH_FAILURE;
-    } else if (fragment->type_id == PSA_BINARY_CRT) { // TODO: Add support for RoT Metadata fragment
+        PSA_ADAC_LOG_DEBUG("auth", "Request size too small\n");
+    } else if (fragment->type_id == PSA_BINARY_CRT) { /* TODO: Add support for RoT Metadata fragment */
         if ((auth_ctx->state != AUTH_CHALLENGE) && (auth_ctx->state != AUTH_ROT_META) &&
             (auth_ctx->state != AUTH_ROOT) && (auth_ctx->state != AUTH_CHAIN)) {
             auth_ctx->state = AUTH_FAILURE;
@@ -338,35 +349,35 @@ int authentication_handle(authentication_context_t *auth_ctx) {
         int ret;
         response_packet_t *response;
         switch (request->command) {
-            case SDP_DISCOVERY_CMD:
+            case ADAC_DISCOVERY_CMD:
                 response = authentication_discovery(auth_ctx, request);
                 ret = authenticator_send_response(auth_ctx, response);
                 break;
 
-            case SDP_AUTH_START_CMD:
+            case ADAC_AUTH_START_CMD:
                 response = authentication_start(auth_ctx, request);
                 ret = authenticator_send_response(auth_ctx, response);
                 break;
 
-            case SDP_AUTH_RESPONSE_CMD:
+            case ADAC_AUTH_RESPONSE_CMD:
                 response = authentication_response(auth_ctx, request);
                 ret = authenticator_send_response(auth_ctx, response);
                 break;
 
-                // Send success status but otherwise do nothing.
-            case SDP_LOCK_DEBUG_CMD:
+                /* Send success status but otherwise do nothing. */
+            case ADAC_LOCK_DEBUG_CMD:
                 PSA_ADAC_LOG_DEBUG("auth", "Lock debug\n");
                 (void) authenticator_request_packet_release(auth_ctx, request);
                 psa_adac_platform_lock();
-                response = authenticator_response_packet_build(auth_ctx, SDP_SUCCESS, NULL, 0);
+                response = authenticator_response_packet_build(auth_ctx, ADAC_SUCCESS, NULL, 0);
                 ret = authenticator_send_response(auth_ctx, response);
                 break;
 
-                // Send success status and terminate command loop.
-            case SDP_RESUME_BOOT_CMD:
+                /* Send success status and terminate command loop. */
+            case ADAC_RESUME_BOOT_CMD:
                 PSA_ADAC_LOG_DEBUG("auth", "Resuming \"boot\"\n");
                 (void) authenticator_request_packet_release(auth_ctx, request);
-                response = authenticator_response_packet_build(auth_ctx, SDP_SUCCESS, NULL, 0);
+                response = authenticator_response_packet_build(auth_ctx, ADAC_SUCCESS, NULL, 0);
                 ret = authenticator_send_response(auth_ctx, response);
                 done = 1;
                 break;
@@ -374,7 +385,7 @@ int authentication_handle(authentication_context_t *auth_ctx) {
             default:
                 PSA_ADAC_LOG_ERR("auth", "Unknown command: %04x\n", request->command);
                 (void) authenticator_request_packet_release(auth_ctx, request);
-                response = authenticator_response_packet_build(auth_ctx, SDP_INVALID_COMMAND, NULL, 0);
+                response = authenticator_response_packet_build(auth_ctx, ADAC_INVALID_COMMAND, NULL, 0);
                 ret = authenticator_send_response(auth_ctx, response);
                 break;
         }

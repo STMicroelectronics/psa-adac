@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020 Arm Limited. All rights reserved.
+ * Copyright (c) 2020-2022 Arm Limited. All rights reserved.
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
@@ -9,7 +9,6 @@
 #include <psa_adac_crypto_api.h>
 #include <psa_adac_cryptosystems.h>
 #include <psa_adac_debug.h>
-#include <stdio.h>
 
 psa_status_t psa_adac_certificate_sanity_check(uint8_t *crt, size_t crt_size) {
     certificate_header_t *h_crt = (certificate_header_t *) crt;

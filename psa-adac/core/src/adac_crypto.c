@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020 Arm Limited. All rights reserved.
+ * Copyright (c) 2020-2022 Arm Limited. All rights reserved.
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
@@ -134,7 +134,7 @@ psa_status_t psa_adac_verify_certificate_rotpk(uint8_t *crt, size_t crt_size, ps
 }
 
 psa_status_t psa_adac_context_load_key(validation_context_t *context, uint8_t key_type, uint8_t *key, size_t key_size) {
-    psa_status_t ret = PSA_ERROR_INSUFFICIENT_MEMORY;
+    psa_status_t ret = PSA_ERROR_INSUFFICIENT_STORAGE;
     if (context->max >= key_size) {
         (void) memcpy(context->content, key, key_size);
         context->key_type = key_type;
