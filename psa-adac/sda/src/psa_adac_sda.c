@@ -61,7 +61,7 @@ int authenticator_send_response(authentication_context_t *auth_ctx, response_pac
 
 response_packet_t *authentication_discovery(authentication_context_t *auth_ctx, request_packet_t *request) {
     (void) authenticator_request_packet_release(auth_ctx, request);
-    PSA_ADAC_LOG_DEBUG("auth", "Discovery\n");
+    PSA_ADAC_LOG_DEBUG("auth", "Discovery\r\n");
 
     size_t max = 0;
     response_packet_t *r = authenticator_response_packet_lock(auth_ctx, &max);
@@ -79,10 +79,10 @@ response_packet_t *authentication_discovery(authentication_context_t *auth_ctx, 
 
 response_packet_t *authentication_start(authentication_context_t *auth_ctx, request_packet_t *request) {
     (void) authenticator_request_packet_release(auth_ctx, request);
-    PSA_ADAC_LOG_DEBUG("auth", "Starting authentication\n");
+    PSA_ADAC_LOG_DEBUG("auth", "Starting authentication\r\n");
     auth_ctx->state = AUTH_CHALLENGE;
 
-    PSA_ADAC_LOG_DEBUG("auth", "Generating challenge (%d)\n", CHALLENGE_SIZE);
+    PSA_ADAC_LOG_DEBUG("auth", "Generating challenge (%d)\r\n", CHALLENGE_SIZE);
     auth_ctx->challenge.format_version.major = 0x01;
     auth_ctx->challenge.format_version.minor = 0x00;
     auth_ctx->challenge._reserved = 0x00;
@@ -166,11 +166,11 @@ psa_status_t psa_adac_certificate_check(uint8_t *crt, size_t crt_size, rotpk_con
 psa_status_t certificate_check(authentication_context_t *ctx, uint8_t *crt, size_t crt_size, int is_root) {
     psa_status_t r = psa_adac_certificate_check(crt, crt_size, &(ctx->rotpk_ctx), &(ctx->context), is_root);
     if (PSA_SUCCESS != r) {
-        PSA_ADAC_LOG_ERR("auth", "Error validating %s\n", is_root ? "root certificate" : "certificate");
+        PSA_ADAC_LOG_ERR("auth", "Error validating %s\r\n", is_root ? "root certificate" : "certificate");
     } else {
         r = psa_adac_platform_check_certificate(crt, crt_size);
         if (PSA_SUCCESS != r) {
-            PSA_ADAC_LOG_ERR("auth", "Certificate rejected by platform\n");
+            PSA_ADAC_LOG_ERR("auth", "Certificate rejected by platform\r\n");
         }
     }
 
@@ -183,13 +183,13 @@ psa_status_t authentication_crt(authentication_context_t *auth_ctx, uint8_t *crt
 
     /* Check format version before reading any other fields. */
     if (header->format_version.major != ADAC_CERT_MAJOR) {
-        PSA_ADAC_LOG_ERR("auth", "Unsupported certificate major version\n");
+        PSA_ADAC_LOG_ERR("auth", "Unsupported certificate major version\r\n");
         return r;
     }
 
     if (header->role == ADAC_CRT_ROLE_ROOT) {
         if ((auth_ctx->state != AUTH_CHALLENGE) && (auth_ctx->state != AUTH_ROT_META)) {
-            PSA_ADAC_LOG_ERR("auth", "State inconsistent with receiving a root certificate\n");
+            PSA_ADAC_LOG_ERR("auth", "State inconsistent with receiving a root certificate\r\n");
 
         } else if (PSA_SUCCESS == certificate_check(auth_ctx, crt, crt_size, 1)) {
             auth_ctx->state = AUTH_ROOT;
@@ -203,7 +203,7 @@ psa_status_t authentication_crt(authentication_context_t *auth_ctx, uint8_t *crt
         }
     } else if ((header->role == ADAC_CRT_ROLE_INT) || (header->role == ADAC_CRT_ROLE_LEAF)) {
         if ((auth_ctx->state != AUTH_ROOT) && (auth_ctx->state != AUTH_CHAIN)) {
-            PSA_ADAC_LOG_ERR("auth", "State inconsistent with receiving an intermediate or leaf certificate\n");
+            PSA_ADAC_LOG_ERR("auth", "State inconsistent with receiving an intermediate or leaf certificate\r\n");
         } else if (PSA_SUCCESS == certificate_check(auth_ctx, crt, crt_size, 0)) {
             auth_ctx->state = (header->role == ADAC_CRT_ROLE_INT) ? AUTH_CHAIN : AUTH_LEAF;
             r = ADAC_NEED_MORE_DATA;
@@ -215,11 +215,11 @@ psa_status_t authentication_crt(authentication_context_t *auth_ctx, uint8_t *crt
             r = ADAC_FAILURE; /* [misra-c2012-15.7] */
         }
     } else {
-        PSA_ADAC_LOG_ERR("auth_crt", "Inconsistent certificate role\n");
+        PSA_ADAC_LOG_ERR("auth_crt", "Inconsistent certificate role\r\n");
     }
 
     if (r == ADAC_FAILURE) {
-        PSA_ADAC_LOG_ERR("auth_crt", "Authentication failure\n");
+        PSA_ADAC_LOG_ERR("auth_crt", "Authentication failure\r\n");
         auth_ctx->state = AUTH_FAILURE;
     }
     return r;
@@ -237,25 +237,25 @@ psa_status_t authentication_token(authentication_context_t *auth_ctx, uint8_t *t
 
     /* Check format version before reading any other fields. */
     if (header->format_version.major != ADAC_TOKEN_MAJOR) {
-        PSA_ADAC_LOG_ERR("auth", "Unsupported token major version\n");
+        PSA_ADAC_LOG_ERR("auth", "Unsupported token major version\r\n");
         return r;
     }
 
     if ((auth_ctx->state != AUTH_ROOT) && (auth_ctx->state != AUTH_LEAF)) {
-        PSA_ADAC_LOG_ERR("auth", "State inconsistent with receiving a token\n");
+        PSA_ADAC_LOG_ERR("auth", "State inconsistent with receiving a token\r\n");
     } else if (PSA_SUCCESS != psa_adac_token_verify_info(token, token_size, &sig, &sig_size, &tbs_size,
                                                          &body_size, &hash_algo, &sig_algo)) {
-        PSA_ADAC_LOG_ERR("auth", "Error checking token\n");
+        PSA_ADAC_LOG_ERR("auth", "Error checking token\r\n");
     } else if (PSA_SUCCESS != psa_adac_platform_check_token(token, token_size)) {
-        PSA_ADAC_LOG_ERR("auth", "Token rejected by platform\n");
+        PSA_ADAC_LOG_ERR("auth", "Token rejected by platform\r\n");
     } else if (PSA_SUCCESS !=
                psa_adac_verify_token_signature(token, token_size, auth_ctx->challenge.challenge_vector,
                                                sizeof(auth_ctx->challenge.challenge_vector),
                                                auth_ctx->context.key_type, auth_ctx->context.content,
                                                auth_ctx->context.size)) {
-        PSA_ADAC_LOG_ERR("auth", "Invalid token signature\n");
+        PSA_ADAC_LOG_ERR("auth", "Invalid token signature\r\n");
     } else {
-        PSA_ADAC_LOG_INFO("auth", "Authentication successful\n");
+        PSA_ADAC_LOG_INFO("auth", "Authentication successful\r\n");
         for (size_t i = 0; i < sizeof(auth_ctx->permissions_mask); i++) {
             auth_ctx->permissions_mask[i] &= header->requested_permissions[i];
         }
@@ -274,38 +274,38 @@ psa_status_t authentication_token(authentication_context_t *auth_ctx, uint8_t *t
 }
 
 response_packet_t *authentication_response(authentication_context_t *auth_ctx, request_packet_t *request) {
-    PSA_ADAC_LOG_DEBUG("auth", "Received Authentication Response (%d)\n", request->data_count * 4);
+    PSA_ADAC_LOG_DEBUG("auth", "Received Authentication Response (%d)\r\n", request->data_count * 4);
     psa_tlv_t *fragment = (psa_tlv_t *) &request->data;
     psa_status_t r = ADAC_FAILURE;
 
     if (((request->data_count * 4) < sizeof(psa_tlv_t))
             || (((request->data_count * 4) - sizeof(psa_tlv_t)) < fragment->length_in_bytes)) {
         auth_ctx->state = AUTH_FAILURE;
-        PSA_ADAC_LOG_DEBUG("auth", "Request size too small\n");
+        PSA_ADAC_LOG_DEBUG("auth", "Request size too small\r\n");
     } else if (fragment->type_id == PSA_BINARY_CRT) { /* TODO: Add support for RoT Metadata fragment */
         if ((auth_ctx->state != AUTH_CHALLENGE) && (auth_ctx->state != AUTH_ROT_META) &&
             (auth_ctx->state != AUTH_ROOT) && (auth_ctx->state != AUTH_CHAIN)) {
             auth_ctx->state = AUTH_FAILURE;
-            PSA_ADAC_LOG_DEBUG("auth", "State inconsistent with receiving a certificate\n");
+            PSA_ADAC_LOG_DEBUG("auth", "State inconsistent with receiving a certificate\r\n");
         } else if (fragment->length_in_bytes <= sizeof(certificate_header_t)) {
             auth_ctx->state = AUTH_FAILURE;
-            PSA_ADAC_LOG_DEBUG("auth", "Size inconsistent with certificate\n");
+            PSA_ADAC_LOG_DEBUG("auth", "Size inconsistent with certificate\r\n");
         } else {
-            PSA_ADAC_LOG_TRACE("auth", "Received a certificate\n");
+            PSA_ADAC_LOG_TRACE("auth", "Received a certificate\r\n");
             r = authentication_crt(auth_ctx, fragment->value, fragment->length_in_bytes);
         }
     } else if (fragment->type_id == PSA_BINARY_TOKEN) {
         if ((auth_ctx->state != AUTH_ROOT) && (auth_ctx->state != AUTH_LEAF)) {
-            PSA_ADAC_LOG_DEBUG("auth", "State inconsistent with receiving a token\n");
+            PSA_ADAC_LOG_DEBUG("auth", "State inconsistent with receiving a token\r\n");
         } else if (fragment->length_in_bytes <= sizeof(token_header_t)) {
             auth_ctx->state = AUTH_FAILURE;
-            PSA_ADAC_LOG_DEBUG("auth", "Size inconsistent with token\n");
+            PSA_ADAC_LOG_DEBUG("auth", "Size inconsistent with token\r\n");
         } else {
-            PSA_ADAC_LOG_TRACE("auth", "Received a token\n");
+            PSA_ADAC_LOG_TRACE("auth", "Received a token\r\n");
             r = authentication_token(auth_ctx, fragment->value, fragment->length_in_bytes);
         }
     } else {
-        PSA_ADAC_LOG_WARN("auth", "Received neither a certificate nor a token\n");
+        PSA_ADAC_LOG_WARN("auth", "Received neither a certificate nor a token\r\n");
     }
 
     (void) authenticator_request_packet_release(auth_ctx, request);
@@ -353,14 +353,14 @@ int authentication_handle(authentication_context_t *auth_ctx) {
     int done = 0;
     request_packet_t *request;
 
-    PSA_ADAC_LOG_INFO("auth", "Starting authentication loop\n");
+    PSA_ADAC_LOG_INFO("auth", "Starting authentication loop\r\n");
     while (done == 0) {
         request = authenticator_request_packet_receive(auth_ctx);
         if (NULL == request) {
             break;
         }
 
-        PSA_ADAC_LOG_DEBUG("auth", "Receiving request %x\n", request->command);
+        PSA_ADAC_LOG_DEBUG("auth", "Receiving request %x\r\n", request->command);
 
         int ret;
         response_packet_t *response;
@@ -382,7 +382,7 @@ int authentication_handle(authentication_context_t *auth_ctx) {
 
                 /* Send success status but otherwise do nothing. */
             case ADAC_LOCK_DEBUG_CMD:
-                PSA_ADAC_LOG_DEBUG("auth", "Lock debug\n");
+                PSA_ADAC_LOG_DEBUG("auth", "Lock debug\r\n");
                 (void) authenticator_request_packet_release(auth_ctx, request);
                 psa_adac_platform_lock();
                 response = authenticator_response_packet_build(auth_ctx, ADAC_SUCCESS, NULL, 0);
@@ -391,7 +391,7 @@ int authentication_handle(authentication_context_t *auth_ctx) {
 
                 /* Send success status and terminate command loop. */
             case ADAC_RESUME_BOOT_CMD:
-                PSA_ADAC_LOG_DEBUG("auth", "Resuming \"boot\"\n");
+                PSA_ADAC_LOG_DEBUG("auth", "Resuming \"boot\"\r\n");
                 (void) authenticator_request_packet_release(auth_ctx, request);
                 response = authenticator_response_packet_build(auth_ctx, ADAC_SUCCESS, NULL, 0);
                 ret = authenticator_send_response(auth_ctx, response);
@@ -405,7 +405,7 @@ int authentication_handle(authentication_context_t *auth_ctx) {
                 break;
 
             default:
-                PSA_ADAC_LOG_ERR("auth", "Unknown command: %04x\n", request->command);
+                PSA_ADAC_LOG_ERR("auth", "Unknown command: %04x\r\n", request->command);
                 (void) authenticator_request_packet_release(auth_ctx, request);
                 response = authenticator_response_packet_build(auth_ctx, ADAC_INVALID_COMMAND, NULL, 0);
                 ret = authenticator_send_response(auth_ctx, response);
@@ -413,7 +413,7 @@ int authentication_handle(authentication_context_t *auth_ctx) {
         }
 
         if (ret != 0) {
-            PSA_ADAC_LOG_ERR("auth", "Error sending response: %04x\n", ret);
+            PSA_ADAC_LOG_ERR("auth", "Error sending response: %04x\r\n", ret);
         }
 
         if ((auth_ctx->state == AUTH_SUCCESS) || (auth_ctx->state == AUTH_FAILURE)) {
@@ -421,7 +421,7 @@ int authentication_handle(authentication_context_t *auth_ctx) {
         }
     }
 
-    PSA_ADAC_LOG_INFO("auth", "Ending authentication loop\n");
+    PSA_ADAC_LOG_INFO("auth", "Ending authentication loop\r\n");
 
     return done;
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020-2022 Arm Limited. All rights reserved.
+ * Copyright (c) 2020-2023 Arm Limited. All rights reserved.
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
@@ -64,7 +64,7 @@ psa_status_t psa_adac_certificate_sanity_check(uint8_t *crt, size_t crt_size) {
         } else {
             size_t exts_size = ROUND_TO_WORD(h_crt->extensions_bytes);
             if ((body_size + exts_size) != crt_size) {
-                // Inconsistent size
+                /* Inconsistent size */
                 r = PSA_ERROR_INVALID_ARGUMENT;
             }
         }
@@ -109,10 +109,10 @@ psa_status_t psa_adac_certificate_verify_sig(uint8_t *crt, size_t crt_size,
     size_t body_size = 0;
 
     if ((crt == NULL) || (key == NULL) || (crt_size <= 0UL) || (key_size <= 0UL)) {
-        PSA_ADAC_LOG_ERR("crt", "Invalid arguments\n");
+        PSA_ADAC_LOG_ERR("crt", "Invalid arguments\r\n");
         r = PSA_ERROR_INVALID_ARGUMENT;
     } else if ((h_crt->key_type != key_type) || (h_crt->signature_type != key_type)) {
-        PSA_ADAC_LOG_ERR("crt", "Types mismatch\n");
+        PSA_ADAC_LOG_ERR("crt", "Types mismatch\r\n");
         r = PSA_ERROR_NOT_SUPPORTED;
     } else if ((h_crt->key_type == ECDSA_P256_SHA256) && (h_crt->signature_type == ECDSA_P256_SHA256)) {
 #ifdef PSA_ADAC_EC_P256
@@ -186,7 +186,7 @@ psa_status_t psa_adac_certificate_verify_sig(uint8_t *crt, size_t crt_size,
         ext_hash = s_crt->extensions_hash;
         hash_size = sizeof(s_crt->extensions_hash);
         hash_algo = EDDSA_ED25519_HASH_ALGORITHM;
-        // TODO
+        /* TODO */
 #endif
         r = PSA_ERROR_NOT_SUPPORTED;
     } else if ((h_crt->key_type == ED_448_SHAKE256) && (h_crt->signature_type == ED_448_SHAKE256)) {
@@ -201,7 +201,7 @@ psa_status_t psa_adac_certificate_verify_sig(uint8_t *crt, size_t crt_size,
         ext_hash = s_crt->extensions_hash;
         hash_size = sizeof(s_crt->extensions_hash);
         hash_algo = EDDSA_ED448_HASH_ALGORITHM;
-        // TODO
+        /* TODO */
 #endif
         r = PSA_ERROR_NOT_SUPPORTED;
     } else if ((h_crt->key_type == SM_SM2_SM3) && (h_crt->signature_type == SM_SM2_SM3)) {
@@ -216,7 +216,7 @@ psa_status_t psa_adac_certificate_verify_sig(uint8_t *crt, size_t crt_size,
         ext_hash = s_crt->extensions_hash;
         hash_size = sizeof(s_crt->extensions_hash);
         hash_algo = SM2_SM3_HASH_ALGORITHM;
-        // TODO
+        /* TODO */
 #endif
         r = PSA_ERROR_NOT_SUPPORTED;
     } else if ((h_crt->key_type == CMAC_AES) && (h_crt->signature_type == CMAC_AES)) {
@@ -250,7 +250,7 @@ psa_status_t psa_adac_certificate_verify_sig(uint8_t *crt, size_t crt_size,
         r = PSA_ERROR_NOT_SUPPORTED;
 #endif
     } else {
-        PSA_ADAC_LOG_ERR("crt", "Unsupported certificate type\n");
+        PSA_ADAC_LOG_ERR("crt", "Unsupported certificate type\r\n");
         r = PSA_ERROR_NOT_SUPPORTED;
     }
 
@@ -258,25 +258,25 @@ psa_status_t psa_adac_certificate_verify_sig(uint8_t *crt, size_t crt_size,
         size_t exts_size = ROUND_TO_WORD(h_crt->extensions_bytes);
         if (exts_size > 0UL) {
             if ((body_size + exts_size) != crt_size) {
-                // Inconsistent size
+                /* Inconsistent size */
                 r = PSA_ERROR_INVALID_ARGUMENT;
             } else {
                 r = psa_adac_certificate_verify_extensions(ext, exts_size, hash_algo, key_type,
                                                            key, key_size, ext_hash, hash_size);
                 if (r != PSA_SUCCESS) {
-                    // Hash does not match
+                    /* Hash does not match */
                 }
             }
         } else {
-            // TODO: Check all zeros
+            /* TODO: Check all zeros */
         }
     }
 
     if (PSA_SUCCESS == r) {
-        PSA_ADAC_LOG_TRACE("crt", "Starting  signature verification (%d)\n", sig_size);
+        PSA_ADAC_LOG_TRACE("crt", "Starting  signature verification (%d)\r\n", sig_size);
         r = psa_adac_verify_signature(key_type, key, key_size, hash_algo, (const uint8_t **) &crt, &tbs_size, 1,
                                       sig_algo, sig, sig_size);
-        PSA_ADAC_LOG_DEBUG("crt", "Signature verification: %s\n", (r == PSA_SUCCESS) ? "success" : "failure");
+        PSA_ADAC_LOG_DEBUG("crt", "Signature verification: %s\r\n", (r == PSA_SUCCESS) ? "success" : "failure");
     }
 
     return r;

@@ -32,15 +32,15 @@ int psa_adac_detect_debug_request(void)
     switch (r) {
         case ICPD_SUCCESS:
             rc = 1;
-            PSA_ADAC_LOG_INFO("sdc-600", "IComPortInit: Success\n");
+            PSA_ADAC_LOG_INFO("sdc-600", "IComPortInit: Success\r\n");
             break;
 
         case ICPD_DEBUGGER_NOT_CONNECTED:
-            PSA_ADAC_LOG_INFO("sdc-600", "IComPortInit: Debugger not connected\n");
+            PSA_ADAC_LOG_INFO("sdc-600", "IComPortInit: Debugger not connected\r\n");
             break;
 
         case ICPD_FAIL:
-            PSA_ADAC_LOG_INFO("sdc-600", "IComPortInit: Failure\n");
+            PSA_ADAC_LOG_INFO("sdc-600", "IComPortInit: Failure\r\n");
     }
 
     return rc;

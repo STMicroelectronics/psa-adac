@@ -1,16 +1,16 @@
 /*
- * Copyright (c) 2020 Arm Limited. All rights reserved.
+ * Copyright (c) 2020-2023 Arm Limited. All rights reserved.
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-#include <psa_adac_config.h>
-
-#include <psa_adac.h>
-#include <psa_adac_crypto_api.h>
-#include <psa_adac_cryptosystems.h>
-#include <psa_adac_debug.h>
-
 #include <stdlib.h>
+#include "psa_adac_config.h"
+
+#include "psa_adac.h"
+#include "psa_adac_crypto_api.h"
+#include "psa_adac_cryptosystems.h"
+#include "psa_adac_debug.h"
+
 
 psa_status_t psa_adac_token_verify_info(uint8_t token[], size_t token_size, uint8_t **sig, size_t *sig_size,
                                         size_t *tbs_size, size_t *body_size, psa_algorithm_t *hash_algo,
@@ -89,7 +89,7 @@ psa_status_t psa_adac_token_verify_info(uint8_t token[], size_t token_size, uint
 #endif
     } else if (header->signature_type == ED_25519_SHA512) {
 #ifdef PSA_ADAC_ED25519
-        // TODO
+        /* TODO */
         token_ed255_t *_token = (token_ed255_t *) token;
         _body_size = sizeof(token_ed255_t);
         _tbs_size = offsetof(token_ed255_t, signature);
@@ -104,7 +104,7 @@ psa_status_t psa_adac_token_verify_info(uint8_t token[], size_t token_size, uint
 #endif
     } else if (header->signature_type == ED_448_SHAKE256) {
 #ifdef PSA_ADAC_ED448
-        // TODO
+        /* TODO */
         token_ed448_t *_token = (token_ed448_t *) token;
         _body_size = sizeof(token_ed448_t);
         _tbs_size = offsetof(token_ed448_t, signature);
@@ -119,7 +119,7 @@ psa_status_t psa_adac_token_verify_info(uint8_t token[], size_t token_size, uint
 #endif
     } else if (header->signature_type == SM_SM2_SM3) {
 #ifdef PSA_ADAC_SM2
-        // TODO
+        /* TODO */
         token_sm2sm3_t *_token = (token_sm2sm3_t *) token;
         _body_size = sizeof(token_sm2sm3_t);
         _tbs_size = offsetof(token_sm2sm3_t, signature);
@@ -170,16 +170,16 @@ psa_status_t psa_adac_token_verify_info(uint8_t token[], size_t token_size, uint
     if (PSA_SUCCESS == ret) {
         size_t exts_size = ROUND_TO_WORD(header->extensions_bytes);
         if ((_body_size + exts_size) != token_size) {
-            PSA_ADAC_LOG_ERR("token", "Size inconsistency %zu + %zu != %zu\n", _body_size, exts_size, token_size);
+            PSA_ADAC_LOG_ERR("token", "Size inconsistency %zu + %zu != %zu\r\n", _body_size, exts_size, token_size);
             ret = PSA_ERROR_INVALID_ARGUMENT;
         } else {
             if (exts_size > 0UL) {
-                // FIXME: PSA_ALG_CMAC
+                /* FIXME: PSA_ALG_CMAC */
                 if (psa_adac_hash_verify(_hash_algo, exts, exts_size, ext_hash, ext_hash_size) != PSA_SUCCESS) {
-                    PSA_ADAC_LOG_ERR("token", "Token extension hash does not match\n");
+                    PSA_ADAC_LOG_ERR("token", "Token extension hash does not match\r\n");
                     ret = PSA_ERROR_INVALID_SIGNATURE;
                 } else {
-                    // FIXME: Check for 0s
+                    /* FIXME: Check for 0s */
                 }
             }
         }
@@ -210,7 +210,7 @@ psa_status_t psa_adac_verify_token_signature(uint8_t *token, size_t token_size, 
                                                   &body_size, &hash_algo, &sig_algo);
 
     if (ret != PSA_SUCCESS) {
-        PSA_ADAC_LOG_ERR("token", "Unsupported token signature format\n");
+        PSA_ADAC_LOG_ERR("token", "Unsupported token signature format\r\n");
     } else {
         const uint8_t *parts[2] = {(uint8_t *) token, challenge};
         size_t part_sizes[2] = {tbs_size, challenge_size};
@@ -218,7 +218,7 @@ psa_status_t psa_adac_verify_token_signature(uint8_t *token, size_t token_size, 
                                         sig_algo, sig, sig_size);
     }
 
-    PSA_ADAC_LOG_DEBUG("token", "Signature verification (%d): %s\n", ret, (ret == PSA_SUCCESS) ? "success" : "failure");
+    PSA_ADAC_LOG_DEBUG("token", "Signature verification (%d): %s\r\n", ret, (ret == PSA_SUCCESS) ? "success" : "failure");
 
     return ret;
 }

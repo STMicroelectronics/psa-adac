@@ -59,12 +59,12 @@ int psa_adac_apply_permissions(uint8_t permissions_mask[16])
 
     int ret = psa_adac_to_tfm_apply_permissions(permissions_mask);
     if (ret) {
-        PSA_ADAC_LOG_INFO("platform", "psa_adac_to_tfm_apply_permissions failed\n\r");
+        PSA_ADAC_LOG_INFO("platform", "psa_adac_to_tfm_apply_permissions failed\r\n");
         return ret;
     }
 
     PSA_ADAC_LOG_INFO("platform",
-                      "\n\rPlatform unlcoked for the secure debug %s\n");
+                      "\n\rPlatform unlcoked for the secure debug %s\r\n");
     return ret;
 }
 
