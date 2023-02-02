@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022, Arm Limited. All rights reserved.
+ * Copyright (c) 2022-2023, Arm Limited. All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -38,6 +38,14 @@ size_t psa_adac_platform_discovery(uint8_t *reply, size_t reply_size)
         return discovery_template_len;
     }
     return 0;
+}
+
+adac_status_t psa_adac_change_life_cycle_state(uint8_t *input, size_t input_size)
+{
+    /* TODO: Code me */
+    /* LCS change is platform specific and is NOT implemented */
+    /* Ignore return value and send UNSUPPORTED status for now */
+    return ADAC_UNSUPPORTED;
 }
 
 void psa_adac_platform_lock(void)

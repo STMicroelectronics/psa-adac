@@ -1,25 +1,26 @@
 /*
- * Copyright (c) 2020 Arm Limited. All rights reserved.
+ * Copyright (c) 2020-2023 Arm Limited. All rights reserved.
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-#include <psa_adac_config.h>
-#include <psa_adac_debug.h>
-#include <psa_adac_sda.h>
-#include <platform/platform.h>
-#include <platform/msg_interface.h>
-
+#include "psa_adac_config.h"
+#include "psa_adac_debug.h"
+#include "psa_adac_sda.h"
+#include "platform/platform.h"
+#include "platform/msg_interface.h"
 #include "demo-anchors.h"
-
 #include <string.h>
-
-void psa_adac_platform_init() {
-}
 
 extern uint8_t discovery_template[];
 extern size_t discovery_template_len;
 
-size_t psa_adac_platform_discovery(uint8_t *reply, size_t reply_size) {
+void psa_adac_platform_init(void)
+{
+    /* TODO: Code me */
+}
+
+size_t psa_adac_platform_discovery(uint8_t *reply, size_t reply_size)
+{
     if (reply_size >= discovery_template_len) {
         memcpy(reply, discovery_template, discovery_template_len);
         return discovery_template_len;
@@ -27,17 +28,28 @@ size_t psa_adac_platform_discovery(uint8_t *reply, size_t reply_size) {
     return 0;
 }
 
-void psa_adac_platform_lock() {
-    // TODO: Code me
+void psa_adac_platform_lock(void)
+{
+    /* TODO: Code me */
 }
 
-int psa_adac_platform_check_token(uint8_t *token, size_t token_size) {
-    // TODO: Code me
+adac_status_t psa_adac_change_life_cycle_state(uint8_t *input, size_t input_size)
+{
+    /* TODO: Code me */
+    /* LCS change is platform specific and is NOT implemented */
+    /* Ignore return value and send UNSUPPORTED status for now */
+    return ADAC_UNSUPPORTED;
+}
+
+int psa_adac_platform_check_token(uint8_t *token, size_t token_size)
+{
+    /* TODO: Code me */
     return 0;
 }
 
-int psa_adac_platform_check_certificate(uint8_t *crt, size_t crt_size) {
-    // TODO: Code me
+int psa_adac_platform_check_certificate(uint8_t *crt, size_t crt_size)
+{
+    /* TODO: Code me */
     return 0;
 }
 
@@ -97,5 +109,7 @@ int tfm_to_psa_adac_corstone1000_secure_debug(uint8_t *secure_debug_roptpk, uint
     return ret;
 }
 
-void platform_init() {
+void platform_init(void)
+{
+    /* TODO: Code me */
 }

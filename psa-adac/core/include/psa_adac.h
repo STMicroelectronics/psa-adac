@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020-2022, Arm Limited. All rights reserved.
+ * Copyright (c) 2020-2023, Arm Limited. All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -54,9 +54,25 @@ typedef enum {
  *
  */
 typedef enum {
-    PSA_BINARY_TOKEN = 0x0200,
-    PSA_BINARY_CRT = 0x0201,
-    PSA_X509_CRT = 0x0202
+    NULL_TYPE             = 0x0000,
+    ADAC_AUTH_VERSION     = 0x0001,
+    VENDOR_ID             = 0x0002,
+    SOC_CLASS             = 0x0003,
+    SOC_ID                = 0x0004,
+    TARGET_IDENTITY       = 0x0005,
+    HW_PERMISSIONS_FIXED  = 0x0006,
+    HW_PERMISSIONS_MASK   = 0x0007,
+    PSA_LIFECYCLE         = 0x0008,
+    SW_PARTITION_ID       = 0x0009,
+    SDA_ID                = 0x000A,
+    SDA_VERSION           = 0x000B,
+    EFFECTIVE_PERMISSIONS = 0x000C,
+    TOKEN_FORMATS         = 0x0100,
+    CERT_FORMATS          = 0x0101,
+    CRYPTOSYSTEMS         = 0x0102,
+    PSA_BINARY_TOKEN      = 0x0200,
+    PSA_BINARY_CRT        = 0x0201,
+    PSA_X509_CRT          = 0x0202
 } type_id_t;
 
 /** \brief Version type
@@ -107,7 +123,7 @@ typedef enum {
     ADAC_RESUME_BOOT_CMD = 0x05,    /**< `Resume Boot` command */
     ADAC_LOCK_DEBUG_CMD = 0x06,     /**< `Lock Debug` command */
     ADAC_LCS_CHANGE_CMD = 0x07,     /**< `Change Life-cycle State` command */
-} sdp_commands_t;
+} adac_commands_t;
 
 /** \brief Status codes
  *
@@ -120,7 +136,7 @@ typedef enum {
     ADAC_UNAUTHORIZED = 0x0004,
     ADAC_INVALID_PARAMETERS = 0x0005,
     ADAC_INVALID_COMMAND = 0x7FFF
-} sdp_status_t;
+} adac_status_t;
 
 /** \brief Certification roles
  *

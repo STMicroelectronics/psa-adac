@@ -1,17 +1,16 @@
 /*
- * Copyright (c) 2020-2022 Arm Limited. All rights reserved.
+ * Copyright (c) 2020-2023 Arm Limited. All rights reserved.
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-#include <psa_adac_sda.h>
-#include <platform/msg_interface.h>
-
-#include <psa_adac.h>
-#include <psa_adac_crypto_api.h>
-#include <psa_adac_cryptosystems.h>
-#include <psa_adac_debug.h>
-
 #include <string.h>
+#include "psa_adac_sda.h"
+#include "platform/msg_interface.h"
+#include "psa_adac.h"
+#include "psa_adac_crypto_api.h"
+#include "psa_adac_cryptosystems.h"
+#include "psa_adac_debug.h"
+
 
 #ifdef PSA_ADAC_AUTHENTICATOR_IMPLICIT_TRANSPORT
 
@@ -333,6 +332,23 @@ void authentication_context_init(authentication_context_t *auth_ctx, uint8_t *bu
     auth_ctx->state = AUTH_INIT;
 }
 
+static response_packet_t *authentication_change_lcs(authentication_context_t *auth_ctx, request_packet_t *request)
+{
+    adac_status_t status;
+    (void) authenticator_request_packet_release(auth_ctx, request);
+    psa_tlv_t *fragment = (psa_tlv_t *) &request->data;
+
+    if (((request->data_count * 4) < sizeof(psa_tlv_t))
+            || (((request->data_count * 4) - sizeof(psa_tlv_t)) < fragment->length_in_bytes)) {
+        auth_ctx->state = AUTH_FAILURE;
+        status = ADAC_INVALID_PARAMETERS;
+    } else {
+        status = psa_adac_change_life_cycle_state(fragment->value, fragment->length_in_bytes);
+    }
+
+    return authenticator_response_packet_build(auth_ctx, status, NULL, 0);
+}
+
 int authentication_handle(authentication_context_t *auth_ctx) {
     int done = 0;
     request_packet_t *request;
@@ -380,6 +396,12 @@ int authentication_handle(authentication_context_t *auth_ctx) {
                 response = authenticator_response_packet_build(auth_ctx, ADAC_SUCCESS, NULL, 0);
                 ret = authenticator_send_response(auth_ctx, response);
                 done = 1;
+                break;
+
+            case ADAC_LCS_CHANGE_CMD:
+                PSA_ADAC_LOG_DEBUG("auth", "Change LCS \n");
+                response = authentication_change_lcs(auth_ctx, request);
+                ret = authenticator_send_response(auth_ctx, response);
                 break;
 
             default:
