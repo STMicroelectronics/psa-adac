@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022, Arm Limited. All rights reserved.
+ * Copyright (c) 2022-2023, Arm Limited. All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -8,6 +8,8 @@
 #include "psa_adac_sdm.h"
 
 #if defined(MBEDTLS_FS_IO)
+#define mbedtls_free free
+
 #include "psa_adac.h"
 #include "psa_adac_crypto_api.h"
 #include "psa_adac_cryptosystems.h"

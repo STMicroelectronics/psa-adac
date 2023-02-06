@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022, Arm Limited. All rights reserved.
+ * Copyright (c) 2022-2023, Arm Limited. All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -12,9 +12,10 @@
 #include MBEDTLS_CONFIG_FILE
 #endif
 
+#include "psa_adac.h"
+
 #if defined(MBEDTLS_FS_IO)
 
-#include "psa_adac.h"
 
 #ifdef __cplusplus
 extern "C" {

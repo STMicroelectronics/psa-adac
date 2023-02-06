@@ -9,20 +9,20 @@
 #include "psa_adac_crypto_api.h"
 #include "psa_adac_cryptosystems.h"
 #include "psa_adac_debug.h"
+#ifdef PSA_ADAC_TARGET
 #include "platform/platform.h"
+#endif /* #ifdef PSA_ADAC_TARGET */
 
 
-void psa_adac_platform_init(void);
-
-psa_status_t psa_adac_crypto_init(void);
-
-psa_status_t psa_adac_init(void)
+psa_status_t psa_adac_init()
 {
     static uint8_t psa_adac_init_done = 0;
     psa_status_t ret = PSA_SUCCESS;
 
     if (psa_adac_init_done == 0UL) {
+#ifdef PSA_ADAC_TARGET
         psa_adac_platform_init();
+#endif /* #ifdef PSA_ADAC_TARGET */
         ret = psa_adac_crypto_init();
         psa_adac_init_done = 1;
     }
