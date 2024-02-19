@@ -12,7 +12,7 @@
 extern "C" {
 #endif
 
-#define PSA_ADAC_PLATFORM_BANNER "PSA ADAC: Trusted-Firmware-M RSS platform."
+#define PSA_ADAC_PLATFORM_BANNER "PSA ADAC: Trusted-Firmware-M RSE platform."
 #define PSA_ADAC_AUTHENTICATOR_IMPLICIT_TRANSPORT
 
 /*
@@ -21,7 +21,7 @@ extern "C" {
  * secure debug connection and will perform the secure debug authentication
  * proces.
  */
-int tfm_to_psa_adac_rss_secure_debug(uint8_t *secure_debug_rotpk, uint32_t len);
+int tfm_to_psa_adac_rse_secure_debug(uint8_t *secure_debug_rotpk, uint32_t len);
 
 /*
  * From psa-adac to tfm

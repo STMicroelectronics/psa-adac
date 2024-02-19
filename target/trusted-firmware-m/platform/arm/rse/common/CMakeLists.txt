@@ -21,7 +21,7 @@ target_include_directories(${PROJECT_NAME}
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${PSA_ADAC_MBEDTLS_INCLUDE}
         ${PSA_ADAC_ROOT}/transport_layer/transports
-        ${TFM_SRC_DIR}/platform/ext/target/arm/rss/common/partition
+        ${TFM_SRC_DIR}/platform/ext/target/arm/rse/common/partition
 )
 
 install(FILES

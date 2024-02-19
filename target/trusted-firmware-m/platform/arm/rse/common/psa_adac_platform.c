@@ -79,7 +79,7 @@ int psa_adac_apply_permissions(uint8_t permissions_mask[16])
     return ret;
 }
 
-int tfm_to_psa_adac_rss_secure_debug(uint8_t *secure_debug_roptpk, uint32_t len)
+int tfm_to_psa_adac_rse_secure_debug(uint8_t *secure_debug_roptpk, uint32_t len)
 {
     authentication_context_t auth_ctx;
     int ret = -1;
