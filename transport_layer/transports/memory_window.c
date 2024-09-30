@@ -9,7 +9,7 @@
 #include "platform/platform.h"
 #include "platform/msg_interface.h"
 #include "static_buffer_msg.h"
-
+#include "microsecond_timer.h"
 #include <stddef.h>
 #include <stdio.h>
 

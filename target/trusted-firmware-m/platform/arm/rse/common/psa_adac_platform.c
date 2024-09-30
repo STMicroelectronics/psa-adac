@@ -10,6 +10,12 @@
 #include "psa_adac_sda.h"
 #include "platform/platform.h"
 #include "platform/msg_interface.h"
+/* Required for crypto_hw_apply_debug_permissions, the only API required
+ * by ADAC which is not standardized through PSA Crypto but through the
+ * TF-M specific crypto_hw.h header
+ */
+#include "crypto_hw.h"
+
 #include <string.h>
 
 #define ROTPK_ANCHOR_ALG PSA_ALG_SHA_512
@@ -67,7 +73,7 @@ int psa_adac_platform_check_certificate(uint8_t *crt, size_t crt_size)
 
 int psa_adac_apply_permissions(uint8_t permissions_mask[16])
 {
-    int ret = crypto_hw_apply_debug_permissions(permissions_mask);
+    int ret = crypto_hw_apply_debug_permissions(permissions_mask, 16);
     if (ret) {
         PSA_ADAC_LOG_ERR("platform", "psa_adac_to_tfm_apply_permissions "
                           "failed\r\n");
