@@ -1,5 +1,5 @@
 #
-# Copyright (c) 2021 Arm Limited. All rights reserved.
+# Copyright (c) 2021-2024 Arm Limited. All rights reserved.
 # SPDX-License-Identifier: BSD-3-Clause
 #
 if (NOT DEFINED TFM_PLATFORM)
@@ -16,3 +16,4 @@ include(${TFM_PLATFORM_PATH}/config.cmake)
 
 set(PSA_ADAC_QUIET OFF CACHE BOOL "The image will be built to run on QEMU")
 set(PSA_ADAC_DEBUG ON CACHE BOOL "Enable debug")
+set(PSA_ADAC_AS_TFM_RUNTIME_SERVICE OFF CACHE BOOL "Integrate ADAC as TF-M runtime service")
