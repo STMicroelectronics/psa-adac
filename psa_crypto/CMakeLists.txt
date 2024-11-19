@@ -25,3 +25,8 @@ target_link_libraries(trusted-firmware-m-psa-adac
     PRIVATE
         psa_adac_psa_crypto
 )
+
+target_compile_definitions(psa_adac_psa_crypto
+    PRIVATE
+        $<$<BOOL:${PSA_ADAC_USE_STATIC_PUB_KEYS}>:ADAC_STATIC_PUB_KEYS>
+)

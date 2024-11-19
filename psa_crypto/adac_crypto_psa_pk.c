@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020-2023, Arm Limited. All rights reserved.
+ * Copyright (c) 2020-2024, Arm Limited. All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -11,8 +11,14 @@
 
 #include <string.h>
 
-#define PSA_ADAC_RSA3072
-#define PSA_ADAC_RSA4096
+#ifdef ADAC_STATIC_PUB_KEYS
+/* Since thin psa crypto layer in BL2 does not copy the key data, statically
+ * allocate key buffer
+ */
+#define ADAC_STATIC static
+#else
+#define ADAC_STATIC
+#endif /* ADAC_STATIC_PUB_KEYS */
 
 #if defined(PSA_ADAC_RSA3072) || defined(PSA_ADAC_RSA4096)
 #define ENCODED_EXPONENT_SIZE 5U
@@ -51,7 +57,7 @@ static psa_status_t load_rsa_3072_public_key(uint8_t *key,
                                              psa_key_handle_t *handle)
 {
     psa_status_t ret;
-    uint8_t pub_key[RSA3072_ENCODED_PUB_KEY_MAX_SIZE];
+    ADAC_STATIC uint8_t pub_key[RSA3072_ENCODED_PUB_KEY_MAX_SIZE];
     size_t offset = RSA3072_HEADER_SIZE;
     size_t pub_size = RSA3072_ENCODED_PUB_KEY_SIZE;
 
@@ -123,7 +129,7 @@ static psa_status_t load_rsa_4096_public_key(uint8_t *key,
                                              psa_key_handle_t *handle)
 {
     psa_status_t ret;
-    uint8_t pub_key[RSA4096_ENCODED_PUB_KEY_MAX_SIZE];
+    ADAC_STATIC uint8_t pub_key[RSA4096_ENCODED_PUB_KEY_MAX_SIZE];
     size_t offset = RSA4096_HEADER_SIZE;
     size_t pub_size = RSA4096_ENCODED_PUB_KEY_SIZE;
 
@@ -172,7 +178,7 @@ static psa_status_t load_ecdsa_p256_public_key(uint8_t *key,
                                                psa_key_handle_t *handle)
 {
     psa_status_t ret;
-    uint8_t pub_key[ECDSA_P256_PUBLIC_KEY_SIZE + 1] = {0x04};
+    ADAC_STATIC uint8_t pub_key[ECDSA_P256_PUBLIC_KEY_SIZE + 1] = {0x04};
 
     if (ECDSA_P256_PUBLIC_KEY_SIZE == key_size) {
 
@@ -202,7 +208,7 @@ static psa_status_t load_ecdsa_p521_public_key(uint8_t *key,
                                                psa_key_handle_t *handle)
 {
     psa_status_t ret;
-    uint8_t pub_key[ECDSA_P521_PUBLIC_KEY_SIZE + 1] = {0x04};
+    ADAC_STATIC uint8_t pub_key[ECDSA_P521_PUBLIC_KEY_SIZE + 1] = {0x04};
 
     if (ECDSA_P521_PUBLIC_KEY_SIZE == key_size) {
 
