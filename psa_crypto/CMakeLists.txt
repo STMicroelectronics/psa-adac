@@ -18,7 +18,7 @@ target_sources(psa_adac_psa_crypto
 target_link_libraries(psa_adac_psa_crypto
     PRIVATE
         psa_adac_config
-        $<$<BOOL:${PSA_ADAC_AS_TFM_RUNTIME_SERVICE}>:$tfm_sprt>
+        $<$<BOOL:${PSA_ADAC_AS_TFM_RUNTIME_SERVICE}>:tfm_sprt>
 )
 
 target_link_libraries(trusted-firmware-m-psa-adac
