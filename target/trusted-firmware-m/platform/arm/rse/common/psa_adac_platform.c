@@ -17,6 +17,8 @@
 #include "crypto_hw.h"
 
 #include <string.h>
+#include <stdbool.h>
+#include "rse_debug_after_reset.h"
 
 #define ROTPK_ANCHOR_ALG PSA_ALG_SHA_512
 
@@ -71,18 +73,41 @@ int psa_adac_platform_check_certificate(uint8_t *crt, size_t crt_size)
     return 0;
 }
 
+static bool check_if_debug_requires_reset(uint8_t *permissions_mask,
+                                          size_t mask_len)
+{
+    //TODO: To be implemented;
+    return true;
+}
+
 int psa_adac_apply_permissions(uint8_t permissions_mask[16])
 {
-    int ret = crypto_hw_apply_debug_permissions(permissions_mask, 16);
-    if (ret) {
-        PSA_ADAC_LOG_ERR("platform", "psa_adac_to_tfm_apply_permissions "
-                          "failed\r\n");
-        return ret;
+
+    int rc;
+    bool reset_required;
+
+    reset_required = check_if_debug_requires_reset(permissions_mask, 16);
+
+    if (reset_required) {
+
+        PSA_ADAC_LOG_INFO("platform", "psa_adac_to_tfm_apply_permissions "
+                          "Requesting reset to apply permissions in BL1 \r\n");
+        rse_debug_after_reset(permissions_mask, 16);
+
+    } else {
+
+        /* Reset is not required to apply the permissions */
+        rc = crypto_hw_apply_debug_permissions(permissions_mask, 16);
+        if (rc != 0) {
+            PSA_ADAC_LOG_ERR("platform", "psa_adac_to_tfm_apply_permissions "
+                            "failed\r\n");
+            return rc;
+        }
     }
 
     PSA_ADAC_LOG_INFO("platform",
                       "\r\nPlatform unlocked for the secure debug %s\n");
-    return ret;
+    return 0;
 }
 
 int tfm_to_psa_adac_rse_secure_debug(uint8_t *secure_debug_roptpk, uint32_t len)
