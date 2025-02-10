@@ -12,5 +12,5 @@ add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/../../common common)
 
 target_include_directories(${PROJECT_NAME}
     PRIVATE
-        ${CMAKE_SOURCE_DIR}/platform/ext/target/arm/rse/tc/tc3
+        ${CMAKE_SOURCE_DIR}/platform/ext/target/arm/rse/tc/tc4
 )
