@@ -37,7 +37,8 @@
 #endif
 
 /* PSA ADAC */
-#if defined(PSA_ADAC_EC_P256) || defined(PSA_ADAC_EC_P521)
+#if defined(PSA_ADAC_EC_P256) || defined(PSA_ADAC_EC_P384) \
+    || defined(PSA_ADAC_EC_P521)
 #define MBEDTLS_ECDSA_C
 #define MBEDTLS_ECP_C
 #define MBEDTLS_ASN1_PARSE_C
@@ -50,6 +51,9 @@
 #endif
 #if defined(PSA_ADAC_EC_P256)
 #define MBEDTLS_ECP_DP_SECP256R1_ENABLED
+#endif
+#if defined(PSA_ADAC_EC_P384)
+#define MBEDTLS_ECP_DP_SECP384R1_ENABLED
 #endif
 #if defined(PSA_ADAC_EC_P521)
 #define MBEDTLS_ECP_DP_SECP521R1_ENABLED
@@ -67,6 +71,10 @@
 #define MBEDTLS_SHA224_C
 #define MBEDTLS_SHA256_C
 #define MBEDTLS_SHA256_SMALLER
+#if defined(PSA_ADAC_EC_P384)
+#define MBEDTLS_SHA384_C
+#define MBEDTLS_SHA384_SMALLER
+#endif
 #if defined(PSA_ADAC_EC_P521) || defined(PSA_ADAC_ED25519)
 #define MBEDTLS_SHA512_C
 #define MBEDTLS_SHA512_SMALLER

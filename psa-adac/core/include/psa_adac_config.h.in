@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020-2023 Arm Limited. All rights reserved.
+ * Copyright (c) 2020-2025 Arm Limited. All rights reserved.
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
@@ -12,6 +12,7 @@
 #cmakedefine PSA_ADAC_MINIMUM_SIZE_CONFIG
 
 #cmakedefine PSA_ADAC_EC_P256
+#cmakedefine PSA_ADAC_EC_P384
 #cmakedefine PSA_ADAC_EC_P521
 #cmakedefine PSA_ADAC_RSA3072
 #cmakedefine PSA_ADAC_RSA4096

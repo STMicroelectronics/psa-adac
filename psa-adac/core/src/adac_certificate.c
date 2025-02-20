@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020-2023 Arm Limited. All rights reserved.
+ * Copyright (c) 2020-2025 Arm Limited. All rights reserved.
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
@@ -22,6 +22,10 @@ psa_status_t psa_adac_certificate_sanity_check(uint8_t *crt, size_t crt_size) {
         if ((h_crt->key_type == ECDSA_P256_SHA256) && (h_crt->signature_type == ECDSA_P256_SHA256)) {
 #ifdef PSA_ADAC_EC_P256
             body_size = sizeof(certificate_p256_p256_t);
+#endif
+        } else if ((h_crt->key_type == ECDSA_P384_SHA384) && (h_crt->signature_type == ECDSA_P384_SHA384)) {
+#ifdef PSA_ADAC_EC_P384
+            body_size = sizeof(certificate_p384_p384_t);
 #endif
         } else if ((h_crt->key_type == ECDSA_P521_SHA512) && (h_crt->signature_type == ECDSA_P521_SHA512)) {
 #ifdef PSA_ADAC_EC_P521
@@ -126,6 +130,21 @@ psa_status_t psa_adac_certificate_verify_sig(uint8_t *crt, size_t crt_size,
         ext_hash = s_crt->extensions_hash;
         hash_size = sizeof(s_crt->extensions_hash);
         hash_algo = ECDSA_P256_HASH_ALGORITHM;
+#else
+        r = PSA_ERROR_NOT_SUPPORTED;
+#endif
+    } else if ((h_crt->key_type == ECDSA_P384_SHA384) && (h_crt->signature_type == ECDSA_P384_SHA384)) {
+#ifdef PSA_ADAC_EC_P384
+        certificate_p384_p384_t *s_crt = (certificate_p384_p384_t *) crt;
+        sig = s_crt->signature;
+        sig_algo = ECDSA_P384_SIGN_ALGORITHM;
+        sig_size = sizeof(s_crt->signature);
+        tbs_size = offsetof(certificate_p384_p384_t, signature);
+        body_size = sizeof(certificate_p384_p384_t);
+        ext = (uint8_t *) s_crt->extensions;
+        ext_hash = s_crt->extensions_hash;
+        hash_size = sizeof(s_crt->extensions_hash);
+        hash_algo = ECDSA_P384_HASH_ALGORITHM;
 #else
         r = PSA_ERROR_NOT_SUPPORTED;
 #endif

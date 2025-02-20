@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2023, Arm Limited. All rights reserved.
+ * Copyright (c) 2022-2025, Arm Limited. All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -194,6 +194,13 @@ int import_private_key(const char *key_file, uint8_t *type, psa_key_handle_t *ha
             p_size = 32;
             offset = 7;
             *type = ECDSA_P256_SHA256;
+        } else if (bit_len == 384) {
+            PSA_ADAC_LOG_DEBUG("sdm", "Importing EC P-384 key\n");
+            psa_set_key_type(&attributes, PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_SECP_R1));
+            psa_set_key_algorithm(&attributes, PSA_ALG_DETERMINISTIC_ECDSA(PSA_ALG_SHA_384));
+            p_size = 48;
+            offset = 8;
+            *type = ECDSA_P384_SHA384;
         } else if (bit_len == 521) {
             PSA_ADAC_LOG_DEBUG("sdm", "Importing EC P-521 key\n");
             psa_set_key_type(&attributes, PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_SECP_R1));

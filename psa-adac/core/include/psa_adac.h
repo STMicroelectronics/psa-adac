@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020-2023, Arm Limited. All rights reserved.
+ * Copyright (c) 2020-2025, Arm Limited. All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -47,7 +47,8 @@ typedef enum {
     ED_448_SHAKE256 = 0x06,   /**< EC key using Curve448, EdDSA signature with SHAKE-256 */
     SM_SM2_SM3 = 0x07,        /**< EC key using SM2, ECDSA/SM signature with SM3 */
     CMAC_AES = 0x08,          /**< AES-128 key, CMAC MAC */
-    HMAC_SHA256 = 0x09        /**< 256-bit key, HMAC-SHA-256 MAC */
+    HMAC_SHA256 = 0x09,       /**< 256-bit key, HMAC-SHA-256 MAC */
+    ECDSA_P384_SHA384 = 0x0A  /**< EC key using P-384 curve, ECDSA signature with SHA-384 */
 } key_options_t;
 
 /**

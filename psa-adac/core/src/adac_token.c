@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020-2023 Arm Limited. All rights reserved.
+ * Copyright (c) 2020-2025 Arm Limited. All rights reserved.
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
@@ -36,6 +36,21 @@ psa_status_t psa_adac_token_verify_info(uint8_t token[], size_t token_size, uint
         _sig = _token->signature;
         _hash_algo = ECDSA_P256_HASH_ALGORITHM;
         _sig_algo = ECDSA_P256_SIGN_ALGORITHM;
+        ext_hash_size = sizeof(_token->extensions_hash);
+        ext_hash = _token->extensions_hash;
+        exts = (uint8_t *) _token->extensions;
+#else
+        ret = PSA_ERROR_NOT_SUPPORTED;
+#endif
+    } else if (header->signature_type == ECDSA_P384_SHA384) {
+#ifdef PSA_ADAC_EC_P384
+        token_p384_t *_token = (token_p384_t *) token;
+        _body_size = sizeof(token_p384_t);
+        _tbs_size = offsetof(token_p384_t, signature);
+        _sig_size = sizeof(_token->signature);
+        _sig = _token->signature;
+        _hash_algo = ECDSA_P384_HASH_ALGORITHM;
+        _sig_algo = ECDSA_P384_SIGN_ALGORITHM;
         ext_hash_size = sizeof(_token->extensions_hash);
         ext_hash = _token->extensions_hash;
         exts = (uint8_t *) _token->extensions;

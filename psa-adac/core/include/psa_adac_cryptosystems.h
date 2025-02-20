@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020 Arm Limited. All rights reserved.
+ * Copyright (c) 2020-2025 Arm Limited. All rights reserved.
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
@@ -48,6 +48,41 @@ typedef struct {
 /**@}*/
 
 #endif // PSA_ADAC_EC_P256
+
+#ifdef PSA_ADAC_EC_P384
+
+/** \addtogroup ecdsap384
+ * @{
+ */
+
+#define ECDSA_P384_PUBLIC_KEY_SIZE 96
+#define ECDSA_P384_SIGNATURE_SIZE  96
+#define ECDSA_P384_HASH_SIZE       48
+#define ECDSA_P384_HASH_ALGORITHM  PSA_ALG_SHA_384
+#define ECDSA_P384_SIGN_ALGORITHM  PSA_ALG_DETERMINISTIC_ECDSA(PSA_ALG_SHA_384)
+
+/** \brief ADAC certificate structure for ECDSA with P-384 curve cryptosystem
+ */
+typedef struct {
+    certificate_header_t header;
+    uint8_t pubkey[ECDSA_P384_PUBLIC_KEY_SIZE]; // P-384 public key
+    uint8_t extensions_hash[ECDSA_P384_HASH_SIZE]; // SHA-384 hash
+    uint8_t signature[ECDSA_P384_SIGNATURE_SIZE]; // P-384 with SHA-384 signature
+    uint32_t extensions[];
+} certificate_p384_p384_t;
+
+/** \brief ADAC token structure for ECDSA with P-384 curve cryptosystem
+ */
+typedef struct {
+    token_header_t header;
+    uint8_t extensions_hash[ECDSA_P384_HASH_SIZE]; // SHA-384 hash
+    uint8_t signature[ECDSA_P384_SIGNATURE_SIZE]; // P-384 with SHA-384 signature
+    uint32_t extensions[];
+} token_p384_t;
+
+/**@}*/
+
+#endif // PSA_ADAC_EC_P384
 
 #ifdef PSA_ADAC_EC_P521
 

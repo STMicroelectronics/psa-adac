@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022, Arm Limited. All rights reserved.
+ * Copyright (c) 2022-2025, Arm Limited. All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -112,6 +112,22 @@ psa_status_t psa_adac_sign_token(uint8_t challenge[], size_t challenge_size, uin
 #else
         return PSA_ERROR_NOT_SUPPORTED;
 #endif /* PSA_ADAC_EC_P256 */
+    } else if (signature_type == ECDSA_P384_SHA384) {
+#ifdef PSA_ADAC_EC_P384
+        token_size = sizeof(token_p384_t) + exts_size;
+        _fragment = (uint8_t *) calloc(1, token_size + sizeof(psa_tlv_t));
+        token_p384_t *token = (token_p384_t *) (_fragment + sizeof(psa_tlv_t));
+        tbs_size = token->signature - (uint8_t *) token;
+        body_size = sizeof(*token);
+        sig = token->signature;
+        sig_size = sizeof(token->signature);
+        hash_algo = ECDSA_P384_HASH_ALGORITHM;
+        sig_algo = ECDSA_P384_SIGN_ALGORITHM;
+        ext_hash = token->extensions_hash;
+        ext_hash_size = sizeof(token->extensions_hash);
+#else
+        return PSA_ERROR_NOT_SUPPORTED;
+#endif /* PSA_ADAC_EC_P384 */
     } else if (signature_type == ECDSA_P521_SHA512) {
 #ifdef PSA_ADAC_EC_P521
         token_size = sizeof(token_p521_t) + exts_size;

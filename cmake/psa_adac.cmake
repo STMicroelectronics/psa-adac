@@ -1,5 +1,5 @@
 #-------------------------------------------------------------------------------
-# Copyright (c) 2020-2021, Arm Limited. All rights reserved.
+# Copyright (c) 2020-2025, Arm Limited. All rights reserved.
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
@@ -11,6 +11,7 @@ list(APPEND CMAKE_MODULE_PATH ${PSA_ADAC_ROOT}/cmake)
 set(PSA_ADAC_TOOLCHAIN    TRUE    CACHE BOOL "Whether to use psa-adac toolchain.")
 
 set(PSA_ADAC_EC_P256 On CACHE BOOL "Enable support for ECDSA P-256")
+set(PSA_ADAC_EC_P384 On CACHE BOOL "Enable support for ECDSA P-384")
 set(PSA_ADAC_EC_P521 On CACHE BOOL "Enable support for ECDSA P-521")
 set(PSA_ADAC_RSA3072 On CACHE BOOL "Enable support for RSA 3072")
 set(PSA_ADAC_RSA4096 On CACHE BOOL "Enable support for RSA 4096")
@@ -39,6 +40,7 @@ endif ()
 
 if (PSA_ADAC_MINIMUM_SIZE_CONFIG AND NOT (PLATFORM_NAME STREQUAL "native"))
     # set(PSA_ADAC_EC_P256 On)
+    set(PSA_ADAC_EC_P384 Off)
     set(PSA_ADAC_EC_P521 Off)
     set(PSA_ADAC_RSA3072 Off)
     set(PSA_ADAC_RSA4096 Off)

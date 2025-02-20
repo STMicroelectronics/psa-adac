@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020-2023 Arm Limited. All rights reserved.
+ * Copyright (c) 2020-2025 Arm Limited. All rights reserved.
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
@@ -46,6 +46,17 @@ psa_status_t psa_adac_extract_public_key(uint8_t *crt, size_t crt_size, uint8_t 
 #ifdef PSA_ADAC_EC_P256
         certificate_p256_p256_t *certificate = (certificate_p256_p256_t *) crt;
         body_size = sizeof(certificate_p256_p256_t);
+        ext_bytes = certificate->header.extensions_bytes;
+        *pubkey = certificate->pubkey;
+        *pubkey_size = sizeof(certificate->pubkey);
+#else
+        ret = PSA_ERROR_NOT_SUPPORTED;
+#endif
+    } else if ((header->key_type == ECDSA_P384_SHA384) &&
+               (header->signature_type == ECDSA_P384_SHA384)) {
+#ifdef PSA_ADAC_EC_P384
+        certificate_p384_p384_t *certificate = (certificate_p384_p384_t *) crt;
+        body_size = sizeof(certificate_p384_p384_t);
         ext_bytes = certificate->header.extensions_bytes;
         *pubkey = certificate->pubkey;
         *pubkey_size = sizeof(certificate->pubkey);
