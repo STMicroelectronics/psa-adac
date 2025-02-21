@@ -82,7 +82,8 @@ psa_status_t psa_adac_certificate_verify_extensions(uint8_t *exts, size_t exts_s
                                                     uint8_t *hash, size_t hash_size) {
     psa_status_t r = PSA_ERROR_NOT_SUPPORTED;
 
-    if ((hash_algo == PSA_ALG_SHA_256) || (hash_algo == PSA_ALG_SHA_512)) {
+    if ((hash_algo == PSA_ALG_SHA_256) || (hash_algo == PSA_ALG_SHA_384) ||
+        (hash_algo == PSA_ALG_SHA_512)) {
         r = psa_adac_hash_verify(hash_algo, exts, exts_size, hash, hash_size);
     } else if ((hash_algo == PSA_ALG_CMAC) && (key_type == CMAC_AES)) {
 #if defined(PSA_ADAC_CMAC)
