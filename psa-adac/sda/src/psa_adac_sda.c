@@ -1,6 +1,8 @@
 /*
- * Copyright (c) 2020-2023 Arm Limited. All rights reserved.
+ * SPDX-FileCopyrightText: Copyright The TrustedFirmware-M Contributors
+ *
  * SPDX-License-Identifier: BSD-3-Clause
+ *
  */
 
 #include <string.h>
@@ -398,7 +400,7 @@ int authentication_handle(authentication_context_t *auth_ctx) {
                 done = 1;
                 break;
 
-            case ADAC_LCS_CHANGE_CMD:
+            case ADAC_LCS_CHANGE:
                 PSA_ADAC_LOG_DEBUG("auth", "Change LCS \n");
                 response = authentication_change_lcs(auth_ctx, request);
                 ret = authenticator_send_response(auth_ctx, response);

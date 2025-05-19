@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020-2025, Arm Limited. All rights reserved.
+ * SPDX-FileCopyrightText: Copyright The TrustedFirmware-M Contributors
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -123,7 +123,7 @@ typedef enum {
     ADAC_AUTH_RESPONSE_CMD = 0x03,  /**< `Authentication Response` command */
     ADAC_RESUME_BOOT_CMD = 0x05,    /**< `Resume Boot` command */
     ADAC_LOCK_DEBUG_CMD = 0x06,     /**< `Lock Debug` command */
-    ADAC_LCS_CHANGE_CMD = 0x07,     /**< `Change Life-cycle State` command */
+    ADAC_LCS_CHANGE = 0x100,        /**< `Change Life-cycle State` command */
 } adac_commands_t;
 
 /** \brief Status codes
