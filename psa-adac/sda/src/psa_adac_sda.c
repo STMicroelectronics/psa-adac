@@ -392,8 +392,8 @@ int authentication_handle(authentication_context_t *auth_ctx) {
                 break;
 
                 /* Send success status and terminate command loop. */
-            case ADAC_RESUME_BOOT_CMD:
-                PSA_ADAC_LOG_DEBUG("auth", "Resuming \"boot\"\r\n");
+            case ADAC_RESUME_CMD:
+                PSA_ADAC_LOG_DEBUG("auth", "Resuming after ADAC session\r\n");
                 (void) authenticator_request_packet_release(auth_ctx, request);
                 response = authenticator_response_packet_build(auth_ctx, ADAC_SUCCESS, NULL, 0);
                 ret = authenticator_send_response(auth_ctx, response);
