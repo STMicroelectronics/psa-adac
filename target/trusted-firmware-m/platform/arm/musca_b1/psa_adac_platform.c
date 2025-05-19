@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023, Arm Limited. All rights reserved.
+ * SPDX-FileCopyrightText: Copyright The TrustedFirmware-M Contributors
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -47,6 +47,11 @@ size_t psa_adac_platform_discovery(uint8_t *reply, size_t reply_size)
 }
 
 void psa_adac_platform_lock(void)
+{
+    /* TODO: Code me */
+}
+
+void psa_adac_resume(void)
 {
     /* TODO: Code me */
 }

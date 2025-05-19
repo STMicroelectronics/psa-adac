@@ -1,6 +1,8 @@
 /*
- * Copyright (c) 2020-2023 Arm Limited. All rights reserved.
+ * SPDX-FileCopyrightText: Copyright The TrustedFirmware-M Contributors
+ *
  * SPDX-License-Identifier: BSD-3-Clause
+ *
  */
 
 #include "psa_adac_config.h"
@@ -27,6 +29,11 @@ adac_status_t psa_adac_change_life_cycle_state(uint8_t *input, size_t input_size
 }
 
 void psa_adac_platform_lock(void)
+{
+    /* TODO: Code me */
+}
+
+void psa_adac_resume(void)
 {
     /* TODO: Code me */
 }
