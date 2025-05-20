@@ -7,6 +7,11 @@
 
 add_library(psa_adac_psa_crypto STATIC)
 
+target_include_directories(psa_adac_psa_crypto
+    PRIVATE
+        ${PSA_ADAC_MBEDTLS_INCLUDE}
+)
+
 target_sources(psa_adac_psa_crypto
     PRIVATE
         adac_crypto_psa.c
