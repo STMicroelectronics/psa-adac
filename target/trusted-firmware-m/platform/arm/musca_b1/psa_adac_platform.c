@@ -46,12 +46,17 @@ size_t psa_adac_platform_discovery(uint8_t *reply, size_t reply_size)
     return 0;
 }
 
-void psa_adac_platform_lock(void)
+void psa_adac_close_session(void)
 {
     /* TODO: Code me */
 }
 
 void psa_adac_resume(void)
+{
+    /* TODO: Code me */
+}
+
+void psa_adac_platform_lock(void)
 {
     /* TODO: Code me */
 }

@@ -28,12 +28,17 @@ adac_status_t psa_adac_change_life_cycle_state(uint8_t *input, size_t input_size
     return ADAC_UNSUPPORTED;
 }
 
-void psa_adac_platform_lock(void)
+void psa_adac_close_session(void)
 {
     /* TODO: Code me */
 }
 
 void psa_adac_resume(void)
+{
+    /* TODO: Code me */
+}
+
+void psa_adac_platform_lock(void)
 {
     /* TODO: Code me */
 }

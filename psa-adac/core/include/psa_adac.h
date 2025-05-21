@@ -121,6 +121,7 @@ typedef enum {
     ADAC_DISCOVERY_CMD = 0x01,      /**< `Discovery` command */
     ADAC_AUTH_START_CMD = 0x02,     /**< `Start Authentication` command */
     ADAC_AUTH_RESPONSE_CMD = 0x03,  /**< `Authentication Response` command */
+    ADAC_CLOSE_SESSION_CMD = 0x04,     /**< `Close Session` command */
     ADAC_RESUME_CMD = 0x05,         /**< `Resume` command */
     ADAC_LOCK_DEBUG_CMD = 0x06,     /**< `Lock Debug` command */
     ADAC_LCS_CHANGE = 0x100,        /**< `Change Life-cycle State` command */

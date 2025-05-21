@@ -27,8 +27,9 @@ extern "C" {
 
 void platform_init(void);
 adac_status_t psa_adac_change_life_cycle_state(uint8_t *input, size_t input_size);
-void psa_adac_platform_lock(void);
+void psa_adac_close_session(void);
 void psa_adac_resume(void);
+void psa_adac_platform_lock(void);
 int psa_adac_platform_check_token(uint8_t *token, size_t token_size);
 int psa_adac_platform_check_certificate(uint8_t *crt, size_t crt_size);
 void psa_adac_platform_init(void);
