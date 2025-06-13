@@ -334,6 +334,14 @@ void authentication_context_init(authentication_context_t *auth_ctx, uint8_t *bu
     auth_ctx->state = AUTH_INIT;
 }
 
+void authentication_context_content_clear(authentication_context_t *auth_ctx)
+{
+    if(auth_ctx == NULL || auth_ctx->context.content == NULL) {
+        return;
+    }
+    memset(auth_ctx->context.content, 0, auth_ctx->context.max);
+}
+
 static response_packet_t *authentication_change_lcs(authentication_context_t *auth_ctx, request_packet_t *request)
 {
     adac_status_t status;

@@ -179,7 +179,7 @@ int tfm_to_psa_adac_rse_secure_debug(uint8_t *secure_debug_roptpk, uint32_t len)
         if (auth_ctx.state == AUTH_SUCCESS) {
             ret = 0;
         }
-
+        authentication_context_content_clear(&auth_ctx);
         msg_interface_free(NULL);
     } else {
         PSA_ADAC_LOG_INFO("main", "%s:%d No secure debug connection.\r\n",

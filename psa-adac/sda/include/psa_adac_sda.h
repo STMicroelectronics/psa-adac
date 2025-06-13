@@ -1,13 +1,16 @@
 /*
- * Copyright (c) 2020 Arm Limited. All rights reserved.
+ * SPDX-FileCopyrightText: Copyright The TrustedFirmware-M Contributors
+ *
  * SPDX-License-Identifier: BSD-3-Clause
+ *
  */
 
-#ifndef PSA_ADAC_SDA_H
-#define PSA_ADAC_SDA_H
+#ifndef __PSA_ADAC_SDA_H__
+#define __PSA_ADAC_SDA_H__
 
 #include <psa/crypto.h>
 #include <psa_adac.h>
+#include <platform/msg_interface.h>
 
 /** \addtogroup adac-sda
  * @{
@@ -33,8 +36,6 @@ typedef enum {
     AUTH_FAILURE
 } authentication_state_t;
 
-#include <platform/msg_interface.h>
-
 typedef struct {
     uint8_t permissions_mask[16];
     psa_auth_challenge_t challenge;
@@ -52,6 +53,10 @@ typedef struct {
 void authentication_context_init(authentication_context_t *auth_ctx, uint8_t *buffer, size_t size,
                                  psa_algorithm_t rotpk_algo, uint8_t **rotpk, size_t *rotpk_size,
                                  uint8_t *rotpk_type, size_t rotpk_count);
+
+/** \brief Clear authentication context content
+ */
+void authentication_context_content_clear(authentication_context_t *auth_ctx);
 
 /**
  */
@@ -76,4 +81,4 @@ int authentication_handle(authentication_context_t *auth_ctx);
 
 /**@}*/
 
-#endif //PSA_ADAC_SDA_H
+#endif /* __PSA_ADAC_SDA_H__ */

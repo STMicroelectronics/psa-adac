@@ -1,10 +1,11 @@
 /*
- * Copyright (c) 2020 Arm Limited. All rights reserved.
+ * SPDX-FileCopyrightText: Copyright The TrustedFirmware-M Contributors
+ *
  * SPDX-License-Identifier: BSD-3-Clause
+ *
  */
 
 #include "static_buffer_msg.h"
-
 #include <string.h>
 
 // TODO: Enforce alignment and sizes on 4 bytes
@@ -35,6 +36,10 @@ int psa_adac_static_buffer_msg_init(uint8_t *buffer, size_t size) {
 int psa_adac_static_buffer_msg_release() {
     int ret = -1;
     if (psa_adac_static_buffer_status == BUFFER_EMPTY) {
+        if (psa_adac_static_buffer_pointer != NULL) {
+            /* Clear all accumulated info */
+            memset(psa_adac_static_buffer_pointer, 0, psa_adac_static_buffer_size);
+        }
         psa_adac_static_buffer_size = 0;
         psa_adac_static_buffer_pointer = NULL;
         psa_adac_static_buffer_status = BUFFER_UNINITIALIZED;
