@@ -1,12 +1,12 @@
 /*
- * Copyright (c) 2016-2019, Arm Limited. All rights reserved.
+ * SPDX-FileCopyrightText: Copyright The TrustedFirmware-M Contributors
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
  */
 
-#ifndef INT_COM_PORT_DRIVER_H_
-#define INT_COM_PORT_DRIVER_H_
+#ifndef __INT_COM_PORT_DRIVER_H__
+#define __INT_COM_PORT_DRIVER_H__
 
 #include <stdint.h>
 #include <stddef.h>
@@ -96,4 +96,17 @@ icpd_rx_rc_t IComPortRx(uint8_t *RxBuffer, size_t RxBufferLength, size_t *Actual
  */
 icpd_tx_rc_t IComPortTx(uint8_t *TxBuffer, size_t TxBufferLength, size_t *ActualLength);
 
-#endif /* INT_COM_PORT_DRIVER_H_ */
+/**
+ * This function is called by the Secure Debug Handler to terminate the
+ * Internal COM port driver and tear down the COM link. It performs two
+ * handshake steps with the debugger:
+ *   1. Waits for the link‐terminate flag (LPH2RL), acknowledges it to
+ *      drop the external COM link.
+ *   2. Waits for the power‐release flag (LPH1RL), acknowledges it to
+ *      power down the internal COM port.
+ *
+ * @return ICPD_SUCCESS on clean termination, or an error code if any step fails
+ */
+icpd_rc_t IComPortTerminate(void);
+
+#endif /* __INT_COM_PORT_DRIVER_H__ */

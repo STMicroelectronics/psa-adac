@@ -1,6 +1,8 @@
 /*
- * Copyright (c) 2020-2023 Arm Limited. All rights reserved.
+ * SPDX-FileCopyrightText: Copyright The TrustedFirmware-M Contributors
+ *
  * SPDX-License-Identifier: BSD-3-Clause
+ *
  */
 
 #include "psa_adac_config.h"
@@ -73,6 +75,10 @@ int msg_interface_free(void *ctx)
     return psa_adac_static_buffer_msg_release();
 }
 
+int msg_interface_close(void *ctx)
+{
+    /* TODO: Code me */
+}
 
 int request_packet_send(request_packet_t *packet)
 {

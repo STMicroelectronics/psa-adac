@@ -1,6 +1,8 @@
 /*
- * Copyright (c) 2020-2023 Arm Limited. All rights reserved.
+ * SPDX-FileCopyrightText: Copyright The TrustedFirmware-M Contributors
+ *
  * SPDX-License-Identifier: BSD-3-Clause
+ *
  */
 
 #include "psa_adac_debug.h"
@@ -23,6 +25,11 @@ int msg_interface_init(void *ctx, uint8_t buffer[], size_t buffer_size)
 }
 
 int msg_interface_free(void *ctx)
+{
+    /* Code me */
+}
+
+int msg_interface_close(void *ctx)
 {
     /* Code me */
 }

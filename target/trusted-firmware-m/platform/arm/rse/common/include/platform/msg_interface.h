@@ -1,6 +1,8 @@
 /*
- * Copyright (c) 2022 Arm Limited. All rights reserved.
+ * SPDX-FileCopyrightText: Copyright The TrustedFirmware-M Contributors
+ *
  * SPDX-License-Identifier: BSD-3-Clause
+ *
  */
 
 #ifndef __MSG_INTERFACE_H__
@@ -19,6 +21,7 @@ extern "C" {
 
 int msg_interface_init(void *ctx, uint8_t buffer[], size_t size);
 int msg_interface_free(void *ctx);
+int msg_interface_close(void *ctx);
 
 request_packet_t *request_packet_lock(size_t *max_data_size);
 response_packet_t *response_packet_lock(size_t *max_data_size);
@@ -37,6 +40,7 @@ int response_packet_send(response_packet_t *packet);
 
 typedef int (*msg_interface_init_t)(void *ctx, uint8_t buffer[], size_t size);
 typedef int (*msg_interface_free_t)(void *ctx);
+typedef int (*msg_interface_close_t)(void *ctx);
 
 /* Target */
 typedef request_packet_t *(*request_packet_receive_t)(void *ctx);
@@ -48,6 +52,7 @@ typedef int (*response_packet_send_t)(void *ctx, response_packet_t *packet);
 typedef struct {
     msg_interface_init_t msg_interface_init;
     msg_interface_free_t msg_interface_free;
+    msg_interface_close_t msg_interface_close;
     request_packet_receive_t request_packet_receive;
     request_packet_release_t request_packet_release;
     response_packet_lock_t response_packet_lock;

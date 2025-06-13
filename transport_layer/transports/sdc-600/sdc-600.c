@@ -1,6 +1,8 @@
 /*
- * Copyright (c) 2020-2023 Arm Limited. All rights reserved.
+ * SPDX-FileCopyrightText: Copyright The TrustedFirmware-M Contributors
+ *
  * SPDX-License-Identifier: BSD-3-Clause
+ *
  */
 
 #include <stdio.h>
@@ -59,6 +61,20 @@ int msg_interface_init(void *ctx, uint8_t buffer[], size_t buffer_size)
 int msg_interface_free(void *ctx)
 {
     return psa_adac_static_buffer_msg_release();
+}
+
+int msg_interface_close(void *ctx)
+{
+    icpd_rc_t status;
+
+    status = IComPortTerminate();
+    if (status != ICPD_SUCCESS) {
+        PSA_ADAC_LOG_ERR("sdc-600", "IComPortTerminate failed with status %d\r\n", status);
+        return -1;
+    }
+
+    PSA_ADAC_LOG_INFO("sdc-600", "IComPortTerminate: Success\r\n");
+    return 0;
 }
 
 int request_packet_send(void)

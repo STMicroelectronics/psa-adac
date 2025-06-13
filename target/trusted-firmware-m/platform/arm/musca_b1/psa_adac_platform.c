@@ -48,7 +48,7 @@ size_t psa_adac_platform_discovery(uint8_t *reply, size_t reply_size)
 
 void psa_adac_close_session(void)
 {
-    /* TODO: Code me */
+    (void)msg_interface_close(NULL);
 }
 
 void psa_adac_resume(void)

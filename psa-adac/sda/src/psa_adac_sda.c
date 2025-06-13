@@ -394,9 +394,9 @@ int authentication_handle(authentication_context_t *auth_ctx) {
             case ADAC_CLOSE_SESSION_CMD:
                 PSA_ADAC_LOG_DEBUG("auth", "Terminate session \r\n");
                 (void) authenticator_request_packet_release(auth_ctx, request);
-                psa_adac_close_session();
                 response = authenticator_response_packet_build(auth_ctx, ADAC_SUCCESS, NULL, 0);
                 ret = authenticator_send_response(auth_ctx, response);
+                psa_adac_close_session();
                 done = 1;
                 break;
 

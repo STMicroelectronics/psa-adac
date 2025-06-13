@@ -60,7 +60,7 @@ adac_status_t psa_adac_change_life_cycle_state(uint8_t *input, size_t input_size
 
 void psa_adac_close_session(void)
 {
-    /* TODO: Code me */
+    (void)msg_interface_close(NULL);
 }
 
 void psa_adac_resume(void)
