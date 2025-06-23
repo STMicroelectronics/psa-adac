@@ -65,7 +65,8 @@ void psa_adac_close_session(void)
 
 void psa_adac_resume(void)
 {
-    /* TODO: Code me */
+    /* Perform the same actions as the close session command, as specified */
+    (void)msg_interface_close(NULL);
 }
 
 void psa_adac_platform_lock(void)

@@ -404,9 +404,9 @@ int authentication_handle(authentication_context_t *auth_ctx) {
             case ADAC_RESUME_CMD:
                 PSA_ADAC_LOG_DEBUG("auth", "Resuming after ADAC session\r\n");
                 (void) authenticator_request_packet_release(auth_ctx, request);
-                psa_adac_resume();
                 response = authenticator_response_packet_build(auth_ctx, ADAC_SUCCESS, NULL, 0);
                 ret = authenticator_send_response(auth_ctx, response);
+                psa_adac_resume();
                 done = 1;
                 break;
 
