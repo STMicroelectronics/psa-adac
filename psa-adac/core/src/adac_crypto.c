@@ -126,7 +126,7 @@ psa_status_t psa_adac_extract_public_key(uint8_t *crt, size_t crt_size, uint8_t 
         *key_type = header->key_type;
 
         if ((ROUND_TO_WORD(ext_bytes) + body_size) != crt_size) {
-            PSA_ADAC_LOG_ERR("crypto", "Inconsistent certificate size\n");
+            PSA_ADAC_LOG_ERR("crypto", "Inconsistent certificate size\r\n");
             // Inconsistent certificate size
             ret = PSA_ERROR_INVALID_ARGUMENT;
         }
@@ -149,7 +149,7 @@ psa_status_t psa_adac_verify_certificate_rotpk(uint8_t *crt, size_t crt_size, ps
                                             rotpk_count);
     }
 
-    PSA_ADAC_LOG_TRACE("auth_rotpk", "ROTPK Certificate verification %s\n",
+    PSA_ADAC_LOG_TRACE("auth_rotpk", "ROTPK Certificate verification %s\r\n",
                        (ret == PSA_SUCCESS) ? "successful" : "failed");
     return ret;
 }

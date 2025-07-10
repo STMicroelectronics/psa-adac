@@ -236,7 +236,7 @@ psa_status_t psa_adac_verify_mac(uint8_t key_type,
         ret = psa_import_key(&attributes, key, key_size, &handle);
 
         if (PSA_SUCCESS != ret) {
-            PSA_ADAC_LOG_ERR("self", "Error importing key (%d)\n", ret);
+            PSA_ADAC_LOG_ERR("self", "Error importing key (%d)\r\n", ret);
         } else {
             psa_mac_operation_t operation = psa_mac_operation_init();
             ret = psa_mac_verify_setup(&operation, handle, mac_algo);
@@ -247,7 +247,7 @@ psa_status_t psa_adac_verify_mac(uint8_t key_type,
                 ret = psa_mac_verify_finish(&operation, mac, mac_size);
             }
             if (PSA_SUCCESS != ret) {
-                PSA_ADAC_LOG_ERR("self", "Error during MAC verification (%d)\n", ret);
+                PSA_ADAC_LOG_ERR("self", "Error during MAC verification (%d)\r\n", ret);
             }
             psa_destroy_key(handle);
             psa_mac_abort(&operation);

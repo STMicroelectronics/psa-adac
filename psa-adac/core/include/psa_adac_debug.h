@@ -73,7 +73,7 @@
                 _k += sprintf(_tmp + _k, "%02x", ((uint8_t *)_buff)[_i * 16 + _j]); \
             } \
             PSA_ADAC_LOG_FUNC_AND_LEVEL("debug", _who); \
-            PSA_ADAC_LOG_PRINT("%-10.10s %04x: %s\n", _label, _i * 16, _tmp); \
+            PSA_ADAC_LOG_PRINT("%-10.10s %04x: %s\r\n", _label, _i * 16, _tmp); \
         } \
     } while(0)
 #else
@@ -92,7 +92,7 @@
                 _k += sprintf(_tmp + _k, "%02x", ((uint8_t *)_buff)[_i * 16 + _j]); \
             } \
             PSA_ADAC_LOG_FUNC_AND_LEVEL("trace", _who); \
-            PSA_ADAC_LOG_PRINT("%-10.10s %04x: %s\n", _label, _i * 16, _tmp); \
+            PSA_ADAC_LOG_PRINT("%-10.10s %04x: %s\r\n", _label, _i * 16, _tmp); \
         } \
     } while(0)
 #else
@@ -104,7 +104,7 @@
     do { \
         int _res = 0; \
         if ((_res = (int)(_cmd)) != _exp) { \
-            PSA_ADAC_LOG_ERR(ENTITY_NAME, "failed to run[%s] res[%d] returning[%s]\n", #_cmd, _res, #_error); \
+            PSA_ADAC_LOG_ERR(ENTITY_NAME, "failed to run[%s] res[%d] returning[%s]\r\n", #_cmd, _res, #_error); \
             res = _error; \
             goto bail; \
         } \
@@ -113,7 +113,7 @@
 #define PSA_ADAC_ASSERT(_cmd, _exp) \
     do { \
         if ((res = (_cmd)) != _exp) { \
-            PSA_ADAC_LOG_ERR(ENTITY_NAME, "failed to run[%s] res[%d]\n", #_cmd, res); \
+            PSA_ADAC_LOG_ERR(ENTITY_NAME, "failed to run[%s] res[%d]\r\n", #_cmd, res); \
             goto bail; \
         } \
     } while (0)

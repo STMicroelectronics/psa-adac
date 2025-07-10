@@ -432,7 +432,7 @@ int authentication_handle(authentication_context_t *auth_ctx) {
                 break;
 
             case ADAC_LCS_CHANGE:
-                PSA_ADAC_LOG_DEBUG("auth", "Change LCS \n");
+                PSA_ADAC_LOG_DEBUG("auth", "Change LCS \r\n");
                 response = authentication_change_lcs(auth_ctx, request);
                 ret = authenticator_send_response(auth_ctx, response);
                 break;

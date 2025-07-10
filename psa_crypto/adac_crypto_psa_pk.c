@@ -269,27 +269,27 @@ psa_status_t psa_adac_load_public_key(uint8_t key_type,
 
     if (key_type == ECDSA_P256_SHA256) {
 #ifdef PSA_ADAC_EC_P256
-        PSA_ADAC_LOG_TRACE("psa-crypto", "Load EcdsaP256 Public-key\n");
+        PSA_ADAC_LOG_TRACE("psa-crypto", "Load EcdsaP256 Public-key\r\n");
         ret = load_ecdsa_p256_public_key(key, key_size, handle);
 #endif /* PSA_ADAC_EC_P256 */
     } else if (key_type == ECDSA_P384_SHA384) {
 #ifdef PSA_ADAC_EC_P384
-        PSA_ADAC_LOG_TRACE("psa-crypto", "Load EcdsaP384 Public-key\n");
+        PSA_ADAC_LOG_TRACE("psa-crypto", "Load EcdsaP384 Public-key\r\n");
         ret = load_ecdsa_p384_public_key(key, key_size, handle);
 #endif /* PSA_ADAC_EC_P384 */
     } else if (key_type == ECDSA_P521_SHA512) {
 #ifdef PSA_ADAC_EC_P521
-        PSA_ADAC_LOG_TRACE("psa-crypto", "Load EcdsaP521 Public-key\n");
+        PSA_ADAC_LOG_TRACE("psa-crypto", "Load EcdsaP521 Public-key\r\n");
         ret = load_ecdsa_p521_public_key(key, key_size, handle);
 #endif /* PSA_ADAC_EC_P521 */
     } else if (key_type == RSA_3072_SHA256) {
 #ifdef PSA_ADAC_RSA3072
-        PSA_ADAC_LOG_TRACE("psa-crypto", "Load Rsa3072 Public-key\n");
+        PSA_ADAC_LOG_TRACE("psa-crypto", "Load Rsa3072 Public-key\r\n");
         ret = load_rsa_3072_public_key(key, key_size, handle);
 #endif /* PSA_ADAC_RSA3072 */
     } else if (key_type == RSA_4096_SHA256) {
 #ifdef PSA_ADAC_RSA4096
-        PSA_ADAC_LOG_TRACE("psa-crypto", "Load Rsa4096 Public-key\n");
+        PSA_ADAC_LOG_TRACE("psa-crypto", "Load Rsa4096 Public-key\r\n");
         ret = load_rsa_4096_public_key(key, key_size, handle);
 #endif /* PSA_ADAC_RSA4096 */
     } else {
@@ -322,16 +322,16 @@ psa_status_t psa_adac_verify_signature(uint8_t key_type,
     } else {
         ret = psa_adac_load_public_key(key_type, key, key_size, &handle);
         if (PSA_SUCCESS != ret) {
-            PSA_ADAC_LOG_ERR("psa-crypto", "Error loading public key (%d)\n", ret);
+            PSA_ADAC_LOG_ERR("psa-crypto", "Error loading public key (%d)\r\n", ret);
         } else {
             ret = psa_adac_hash_multiple(hash_algo, inputs, input_sizes, input_count,
                                          hash, sizeof(hash), &hash_size);
             if (PSA_SUCCESS != ret) {
-                PSA_ADAC_LOG_ERR("psa-crypto", "Error hashing content (%d)\n", ret);
+                PSA_ADAC_LOG_ERR("psa-crypto", "Error hashing content (%d)\r\n", ret);
             } else {
-                PSA_ADAC_LOG_TRACE("psa-crypto", "Verify signature\n");
+                PSA_ADAC_LOG_TRACE("psa-crypto", "Verify signature\r\n");
                 ret = psa_verify_hash(handle, sig_algo, hash, hash_size, sig, sig_size);
-                PSA_ADAC_LOG_DEBUG("psa-crypto", "Signature verification %s\n",
+                PSA_ADAC_LOG_DEBUG("psa-crypto", "Signature verification %s\r\n",
                                    (ret == PSA_SUCCESS) ? "successful" : "failed");
             }
 

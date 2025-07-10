@@ -12,9 +12,9 @@ psa_status_t psa_adac_crypto_init(void)
 {
     psa_status_t r = psa_crypto_init();
     if (r == PSA_SUCCESS) {
-        PSA_ADAC_LOG_INFO("psa-crypto", "PSA Crypto API Initialized\n");
+        PSA_ADAC_LOG_INFO("psa-crypto", "PSA Crypto API Initialized\r\n");
     } else {
-        PSA_ADAC_LOG_ERR("psa-crypto", "PSA Crypto API Initialization failure => %d\n", r);
+        PSA_ADAC_LOG_ERR("psa-crypto", "PSA Crypto API Initialization failure => %d\r\n", r);
     }
 
     return r;

@@ -44,7 +44,7 @@ int split_tlv_static(uint32_t *input, size_t input_size, psa_tlv_t **tlvs,
         }
         ext_size = word_padded(sizeof(psa_tlv_t) + current->length_in_bytes);
         if (ext_size > left) {
-            PSA_ADAC_LOG_ERR("sdm", "Extension size inconsistency (ext_size = %ld, left = %ld)\n",
+            PSA_ADAC_LOG_ERR("sdm", "Extension size inconsistency (ext_size = %ld, left = %ld)\r\n",
                               ext_size, left);
             return -1;
         }
@@ -54,7 +54,7 @@ int split_tlv_static(uint32_t *input, size_t input_size, psa_tlv_t **tlvs,
     }
 
     if (left != 0) {
-        PSA_ADAC_LOG_ERR("sdm", "Extension size inconsistency (left = %ld)\n", left);
+        PSA_ADAC_LOG_ERR("sdm", "Extension size inconsistency (left = %ld)\r\n", left);
         return -1;
     }
 
@@ -84,7 +84,7 @@ int split_extensions(uint32_t *input, size_t input_size, psa_tlv_t **extensions[
         size_t ext_size = word_padded(sizeof(psa_tlv_t) + current->length_in_bytes);
 
         if (ext_size > left) {
-            PSA_ADAC_LOG_ERR("sdm", "Extension size inconsistency (ext_size = %ld, left = %ld)\n",
+            PSA_ADAC_LOG_ERR("sdm", "Extension size inconsistency (ext_size = %ld, left = %ld)\r\n",
                              ext_size, left);
             return -1;
         }
@@ -94,7 +94,7 @@ int split_extensions(uint32_t *input, size_t input_size, psa_tlv_t **extensions[
     }
 
     if (left != 0) {
-        PSA_ADAC_LOG_ERR("sdm", "Extension size inconsistency (left = %ld)\n", left);
+        PSA_ADAC_LOG_ERR("sdm", "Extension size inconsistency (left = %ld)\r\n", left);
         return -1;
     }
 
@@ -116,7 +116,7 @@ int load_secret_key(const char *key_file, uint8_t type, uint8_t **key, size_t *k
 
     int rc = mbedtls_pk_load_file(key_file, &base64, &base64_size);
     if (rc != 0) {
-        PSA_ADAC_LOG_ERR("sdm", "Error calling mbedtls_pk_load_file(%s)\n", key_file);
+        PSA_ADAC_LOG_ERR("sdm", "Error calling mbedtls_pk_load_file(%s)\r\n", key_file);
         return rc;
     }
 
@@ -125,7 +125,7 @@ int load_secret_key(const char *key_file, uint8_t type, uint8_t **key, size_t *k
         *key_size = 0;
         rc = mbedtls_base64_decode(*key, base64_size, key_size, base64, base64_size);
         if (rc != 0) {
-            PSA_ADAC_LOG_ERR("sdm", "Error calling mbedtls_base64_decode, error code %d\n", rc);
+            PSA_ADAC_LOG_ERR("sdm", "Error calling mbedtls_base64_decode, error code %d\r\n", rc);
             free(*key);
         }
     } else {
@@ -150,7 +150,7 @@ int import_private_key(const char *key_file, uint8_t *type, psa_key_handle_t *ha
 
     rc = mbedtls_pk_parse_keyfile(&pk, key_file, NULL);
     if (rc < 0) {
-        PSA_ADAC_LOG_ERR("sdm", "Error loading key file '%s'\n", key_file);
+        PSA_ADAC_LOG_ERR("sdm", "Error loading key file '%s'\r\n", key_file);
         return rc;
     }
 
@@ -158,7 +158,7 @@ int import_private_key(const char *key_file, uint8_t *type, psa_key_handle_t *ha
     bit_len = mbedtls_pk_get_bitlen(&pk);
     key_len = mbedtls_pk_write_key_der(&pk, buffer, sizeof(buffer));
     if (key_len < 0) {
-        PSA_ADAC_LOG_ERR("sdm", "Error serializing key\n");
+        PSA_ADAC_LOG_ERR("sdm", "Error serializing key\r\n");
         return rc;
     }
 
@@ -169,13 +169,13 @@ int import_private_key(const char *key_file, uint8_t *type, psa_key_handle_t *ha
         psa_set_key_bits(&attributes, bit_len);
 
         if (bit_len == 3072) {
-            PSA_ADAC_LOG_DEBUG("sdm", "Importing RSA 3072-bit key\n");
+            PSA_ADAC_LOG_DEBUG("sdm", "Importing RSA 3072-bit key\r\n");
             *type = RSA_3072_SHA256;
         } else if (bit_len == 4096) {
-            PSA_ADAC_LOG_DEBUG("sdm", "Importing RSA 4096-bit key\n");
+            PSA_ADAC_LOG_DEBUG("sdm", "Importing RSA 4096-bit key\r\n");
             *type = RSA_4096_SHA256;
         } else {
-            PSA_ADAC_LOG_ERR("sdm", "Invalid key size (%d)\n", bit_len);
+            PSA_ADAC_LOG_ERR("sdm", "Invalid key size (%d)\r\n", bit_len);
             return -1;
         }
 
@@ -188,21 +188,21 @@ int import_private_key(const char *key_file, uint8_t *type, psa_key_handle_t *ha
         psa_set_key_bits(&attributes, bit_len);
 
         if (bit_len == 256) {
-            PSA_ADAC_LOG_DEBUG("sdm", "Importing EC P-256 key\n");
+            PSA_ADAC_LOG_DEBUG("sdm", "Importing EC P-256 key\r\n");
             psa_set_key_type(&attributes, PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_SECP_R1));
             psa_set_key_algorithm(&attributes, PSA_ALG_DETERMINISTIC_ECDSA(PSA_ALG_SHA_256));
             p_size = 32;
             offset = 7;
             *type = ECDSA_P256_SHA256;
         } else if (bit_len == 384) {
-            PSA_ADAC_LOG_DEBUG("sdm", "Importing EC P-384 key\n");
+            PSA_ADAC_LOG_DEBUG("sdm", "Importing EC P-384 key\r\n");
             psa_set_key_type(&attributes, PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_SECP_R1));
             psa_set_key_algorithm(&attributes, PSA_ALG_DETERMINISTIC_ECDSA(PSA_ALG_SHA_384));
             p_size = 48;
             offset = 8;
             *type = ECDSA_P384_SHA384;
         } else if (bit_len == 521) {
-            PSA_ADAC_LOG_DEBUG("sdm", "Importing EC P-521 key\n");
+            PSA_ADAC_LOG_DEBUG("sdm", "Importing EC P-521 key\r\n");
             psa_set_key_type(&attributes, PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_SECP_R1));
             psa_set_key_algorithm(&attributes, PSA_ALG_DETERMINISTIC_ECDSA(PSA_ALG_SHA_512));
             psa_set_key_bits(&attributes, 521);
@@ -210,7 +210,7 @@ int import_private_key(const char *key_file, uint8_t *type, psa_key_handle_t *ha
             offset = 8;
             *type = ECDSA_P521_SHA512;
         } else {
-            PSA_ADAC_LOG_ERR("sdm", "Invalid curve size (%d)\n", bit_len);
+            PSA_ADAC_LOG_ERR("sdm", "Invalid curve size (%d)\r\n", bit_len);
             return -1;
         }
 
@@ -223,7 +223,7 @@ int import_private_key(const char *key_file, uint8_t *type, psa_key_handle_t *ha
         crypto_ret = psa_import_key(&attributes, buffer + sizeof(buffer) - key_len + offset,
                                     p_size, handle);
     } else {
-        PSA_ADAC_LOG_ERR("sdm", "Unsupported algorithm\n");
+        PSA_ADAC_LOG_ERR("sdm", "Unsupported algorithm\r\n");
         return -1;
     }
 
@@ -237,7 +237,7 @@ int load_trust_chain(const char *chain_file, uint8_t **chain, size_t *chain_size
 
     rc = mbedtls_pk_load_file(chain_file, &base64, &base64_size);
     if (rc != 0) {
-        PSA_ADAC_LOG_ERR("sdm", "Error calling mbedtls_pk_load_file(%s)\n", chain_file);
+        PSA_ADAC_LOG_ERR("sdm", "Error calling mbedtls_pk_load_file(%s)\r\n", chain_file);
         return rc;
     }
 
@@ -246,7 +246,7 @@ int load_trust_chain(const char *chain_file, uint8_t **chain, size_t *chain_size
         *chain_size = 0;
         rc = mbedtls_base64_decode(*chain, base64_size, chain_size, base64, base64_size);
         if (rc != 0) {
-            PSA_ADAC_LOG_ERR("sdm", "Error calling mbedtls_base64_decode, error code %d\n", rc);
+            PSA_ADAC_LOG_ERR("sdm", "Error calling mbedtls_base64_decode, error code %d\r\n", rc);
             free(*chain);
         }
     } else {
@@ -267,7 +267,7 @@ int load_trust_rotpk(const char *chain_file, psa_algorithm_t alg,
 
     int rc = load_trust_chain(chain_file, (uint8_t **) &chain, &chain_size);
     if (rc != 0) {
-        PSA_ADAC_LOG_ERR("sdm", "Error loading trust chain (%s)\n", chain_file);
+        PSA_ADAC_LOG_ERR("sdm", "Error loading trust chain (%s)\r\n", chain_file);
         exit(-1);
     }
 
@@ -281,7 +281,7 @@ int load_trust_rotpk(const char *chain_file, psa_algorithm_t alg,
             root_size = exts[i]->length_in_bytes;
             break;
         } else {
-            PSA_ADAC_LOG_ERR("sdm", "Ignoring unknown certificate format (0x%04x)\n",
+            PSA_ADAC_LOG_ERR("sdm", "Ignoring unknown certificate format (0x%04x)\r\n",
                              exts[i]->type_id);
         }
     }

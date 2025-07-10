@@ -25,10 +25,10 @@ static psa_status_t psa_adac_pki_sign(psa_algorithm_t sig_algo, psa_algorithm_t 
     psa_status_t status = psa_adac_hash_multiple(hash_algo, inputs, input_sizes, input_count,
                                             hash, sizeof(hash), &hash_size);
     if (PSA_SUCCESS != status) {
-        PSA_ADAC_LOG_ERR("token", "Error hashing (%d)\n", status);
+        PSA_ADAC_LOG_ERR("token", "Error hashing (%d)\r\n", status);
     } else if (PSA_SUCCESS != (status = psa_sign_hash(handle, sig_algo, hash, hash_size, sig,
                                                       sig_size, sig_length))) {
-        PSA_ADAC_LOG_ERR("token", "Error signing (%d)\n", status);
+        PSA_ADAC_LOG_ERR("token", "Error signing (%d)\r\n", status);
     }
 
     return status;
@@ -297,7 +297,7 @@ psa_status_t psa_adac_sign_token(uint8_t challenge[], size_t challenge_size, uin
     }
 
     if (PSA_SUCCESS != status) {
-        PSA_ADAC_LOG_ERR("token", "Error signing (%d)\n", status);
+        PSA_ADAC_LOG_ERR("token", "Error signing (%d)\r\n", status);
     } else {
         *fragment = _fragment;
         *fragment_size = token_size + sizeof(psa_tlv_t);
