@@ -39,10 +39,10 @@
 #endif
 
 #define PSA_ADAC_LOG_FUNC_AND_LEVEL(_level, _who) \
-                    PSA_ADAC_LOG_PRINT("%-30.30s:% 5d : %-5.5s : %-10.10s : ", __func__, __LINE__, _level, _who)
+                    PSA_ADAC_LOG_PRINT("%s:%d : %s : %s : ", __func__, __LINE__, _level, _who)
 
 #define PSA_ADAC_LOG_PRINT_LINE(_who, _level, _format, ...) \
-    PSA_ADAC_LOG_PRINT("%-30.30s:% 5d : %-5.5s : %-10.10s : " _format, __func__, __LINE__, _who, _level, ##__VA_ARGS__)
+    PSA_ADAC_LOG_PRINT("%s:%d : %s : %s : " _format, __func__, __LINE__, _who, _level, ##__VA_ARGS__)
 
 #if PSA_ADAC_LOG_LEVEL <= PSA_ADAC_LOG_LVL_ERROR
 #define PSA_ADAC_LOG_ERR(_who, _format, ...) PSA_ADAC_LOG_PRINT_LINE("error", _who, _format,  ##__VA_ARGS__)
@@ -73,7 +73,7 @@
                 _k += sprintf(_tmp + _k, "%02x", ((uint8_t *)_buff)[_i * 16 + _j]); \
             } \
             PSA_ADAC_LOG_FUNC_AND_LEVEL("debug", _who); \
-            PSA_ADAC_LOG_PRINT("%-10.10s %04x: %s\r\n", _label, _i * 16, _tmp); \
+            PSA_ADAC_LOG_PRINT("%s %x: %s\r\n", _label, _i * 16, _tmp); \
         } \
     } while(0)
 #else
@@ -92,7 +92,7 @@
                 _k += sprintf(_tmp + _k, "%02x", ((uint8_t *)_buff)[_i * 16 + _j]); \
             } \
             PSA_ADAC_LOG_FUNC_AND_LEVEL("trace", _who); \
-            PSA_ADAC_LOG_PRINT("%-10.10s %04x: %s\r\n", _label, _i * 16, _tmp); \
+            PSA_ADAC_LOG_PRINT("%s %x: %s\r\n", _label, _i * 16, _tmp); \
         } \
     } while(0)
 #else
