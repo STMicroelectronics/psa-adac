@@ -120,22 +120,17 @@ int psa_adac_platform_check_certificate(uint8_t *crt, size_t crt_size)
 
 int psa_adac_apply_permissions(uint8_t permissions_mask[16])
 {
-	uint32_t perm_mask = 0;
-	//int ret;
+	int ret;
 
-	/* Permission mask on this platform is defined on 32 bits */
-	//TODO: To remove, for debug purpose
-	memcpy(&perm_mask, permissions_mask, sizeof(uint32_t));
-	PSA_ADAC_LOG_DEBUG("platform", "perm_mask=0x%x\r\n", perm_mask);
+	ret = crypto_hw_apply_debug_permissions(permissions_mask, 16);
+	if (ret) {
+		PSA_ADAC_LOG_ERR("platform",
+				 "psa_adac_apply_permissions() failed: %d\r\n",
+				 ret);
+		return PSA_ERROR_SERVICE_FAILURE;
+	}
 
-	/* FIXME: Keep the code below commented out pending proper implementation */
-	// ret = crypto_hw_apply_debug_permissions(permissions_mask, 16);
-	// if (ret) {
-	// 	PSA_ADAC_LOG_ERR("platform",
-	// 			 "psa_adac_apply_permissions() failed: %d\r\n",
-	// 			 ret);
-	// 	return PSA_ERROR_SERVICE_FAILURE;
-	// }
+	PSA_ADAC_LOG_DEBUG("platform", "psa_adac_apply_permissions() success: %d\r\n", ret);
 
 	return PSA_SUCCESS;
 }
