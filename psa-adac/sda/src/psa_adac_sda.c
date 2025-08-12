@@ -235,6 +235,7 @@ psa_status_t authentication_crt(authentication_context_t *auth_ctx, uint8_t *crt
 }
 
 psa_status_t authentication_token(authentication_context_t *auth_ctx, uint8_t *token, size_t token_size) {
+    int ret;
     size_t sig_size;
     size_t body_size;
     size_t tbs_size;
@@ -269,8 +270,12 @@ psa_status_t authentication_token(authentication_context_t *auth_ctx, uint8_t *t
             auth_ctx->permissions_mask[i] &= header->requested_permissions[i];
         }
 
-        /* TODO: report failures while applying permissions */
-        psa_adac_apply_permissions(auth_ctx->permissions_mask);
+        ret = psa_adac_apply_permissions(auth_ctx->permissions_mask);
+        if (ret != 0) {
+            PSA_ADAC_LOG_ERR("auth", "Failed to apply permissions\r\n");
+            auth_ctx->state = AUTH_FAILURE;
+            return ADAC_FAILURE;
+        }
 
         r = ADAC_SUCCESS;
         auth_ctx->state = AUTH_SUCCESS;
