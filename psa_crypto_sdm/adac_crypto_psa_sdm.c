@@ -30,6 +30,9 @@
 #include "mbedtls/pk.h"
 #include "mbedtls/base64.h"
 #include "mbedtls/psa_util.h"
+#if defined(MBEDTLS_PEM_PARSE_C)
+#include "mbedtls/pem.h"
+#endif
 
 #if MBEDTLS_VERSION_MAJOR >= 3
 int mbedtls_pk_load_file(const char *path, unsigned char **buf, size_t *n);
@@ -238,20 +241,51 @@ int import_private_key(const char *key_file, uint8_t *type, psa_key_handle_t *ha
 }
 
 int load_trust_chain(const char *chain_file, uint8_t **chain, size_t *chain_size) {
-    unsigned char *base64;
-    size_t base64_size;
+    unsigned char *input;
+    size_t input_size;
     int rc;
+#if defined(MBEDTLS_PEM_PARSE_C)
+    size_t pem_len;
+    mbedtls_pem_context pem;
+#endif
 
-    rc = mbedtls_pk_load_file(chain_file, &base64, &base64_size);
+    rc = mbedtls_pk_load_file(chain_file, &input, &input_size);
     if (rc != 0) {
         PSA_ADAC_LOG_ERR("sdm", "Error calling mbedtls_pk_load_file(%s)\n", chain_file);
         return rc;
     }
 
-    *chain = malloc(base64_size);
+#if defined(MBEDTLS_PEM_PARSE_C)
+    mbedtls_pem_init(&pem);
+    rc = mbedtls_pem_read_buffer(&pem,
+                                 "-----BEGIN ADAC CERTIFICATE CHAIN-----",
+                                 "-----END ADAC CERTIFICATE CHAIN-----",
+                                 input, NULL, 0, &pem_len);
+    if (rc == 0) {
+#if MBEDTLS_VERSION_MAJOR >= 3
+        unsigned char *buf = pem.private_buf;
+        size_t buflen = pem.private_buflen;
+#else
+        unsigned char *buf = pem.buf;
+        size_t buflen = pem.buflen;
+#endif
+
+        *chain = malloc(buflen);
+        if (*chain != NULL) {
+            memcpy(*chain, buf, buflen);
+            *chain_size = buflen;
+            mbedtls_pem_free(&pem);
+            mbedtls_free(input);
+            return PSA_SUCCESS;
+        }
+        mbedtls_pem_free(&pem);
+    }
+#endif
+
+    *chain = malloc(input_size);
     if (*chain != NULL) {
         *chain_size = 0;
-        rc = mbedtls_base64_decode(*chain, base64_size, chain_size, base64, base64_size);
+        rc = mbedtls_base64_decode(*chain, input_size, chain_size, input, input_size);
         if (rc != 0) {
             PSA_ADAC_LOG_ERR("sdm", "Error calling mbedtls_base64_decode, error code %d\n", rc);
             free(*chain);
@@ -260,7 +294,7 @@ int load_trust_chain(const char *chain_file, uint8_t **chain, size_t *chain_size
         rc = -1;
     }
 
-    mbedtls_free(base64);
+    mbedtls_free(input);
     return rc;
 }
 #endif /* #if defined(MBEDTLS_FS_IO) */
