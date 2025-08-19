@@ -4,22 +4,38 @@
  * SPDX-License-Identifier: BSD-3-Clause
  *
  */
-
-#include "psa_adac_sdm.h"
-
-#if defined(MBEDTLS_FS_IO)
-#define mbedtls_free free
-
+#include "psa_adac_config.h"
 #include "psa_adac.h"
 #include "psa_adac_crypto_api.h"
 #include "psa_adac_cryptosystems.h"
 #include "psa_adac_debug.h"
 
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+
+#if defined(MBEDTLS_CONFIG_FILE)
+#include MBEDTLS_CONFIG_FILE
+#else
+#include "mbedtls/config.h"
+#endif
+
+#if defined(MBEDTLS_FS_IO)
+#define mbedtls_free free
+#include "mbedtls/version.h"
+#if MBEDTLS_VERSION_MAJOR >= 3
+#include "mbedtls/build_info.h"
+#endif
 #include "mbedtls/pk.h"
 #include "mbedtls/base64.h"
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include "mbedtls/psa_util.h"
+#if defined(MBEDTLS_PEM_PARSE_C)
+#include "mbedtls/pem.h"
+#endif
+
+#if MBEDTLS_VERSION_MAJOR >= 3
+int mbedtls_pk_load_file(const char *path, unsigned char **buf, size_t *n);
+#endif
 
 #define MAX_BUFFER_SIZE 4096 /* for RSA 4096 bit key */
 
@@ -148,7 +164,12 @@ int import_private_key(const char *key_file, uint8_t *type, psa_key_handle_t *ha
 
     mbedtls_pk_init(&pk);
 
+#if MBEDTLS_VERSION_MAJOR >= 3
+    rc = mbedtls_pk_parse_keyfile(&pk, key_file, NULL, mbedtls_psa_get_random,
+                                  MBEDTLS_PSA_RANDOM_STATE);
+#else
     rc = mbedtls_pk_parse_keyfile(&pk, key_file, NULL);
+#endif
     if (rc < 0) {
         PSA_ADAC_LOG_ERR("sdm", "Error loading key file '%s'\n", key_file);
         return rc;
