@@ -14,6 +14,7 @@
 #define __PSA_ADAC_H__
 
 #include <stdint.h>
+#include <stddef.h>
 #include "psa/crypto.h"
 
 #ifdef __cplusplus
