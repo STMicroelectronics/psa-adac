@@ -4,40 +4,18 @@
  * SPDX-License-Identifier: BSD-3-Clause
  *
  */
+
 #include "psa_adac_config.h"
 #include "psa_adac.h"
 #include "psa_adac_crypto_api.h"
 #include "psa_adac_cryptosystems.h"
+#include "psa_adac_sdm.h"
+#include "psa_adac_sdm_crypto_api.h"
 #include "psa_adac_debug.h"
 
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
-
-#if defined(MBEDTLS_CONFIG_FILE)
-#include MBEDTLS_CONFIG_FILE
-#else
-#include "mbedtls/config.h"
-#endif
-
-#if defined(MBEDTLS_FS_IO)
-#define mbedtls_free free
-#include "mbedtls/version.h"
-#if MBEDTLS_VERSION_MAJOR >= 3
-#include "mbedtls/build_info.h"
-#endif
-#include "mbedtls/pk.h"
-#include "mbedtls/base64.h"
-#include "mbedtls/psa_util.h"
-#if defined(MBEDTLS_PEM_PARSE_C)
-#include "mbedtls/pem.h"
-#endif
-
-#if MBEDTLS_VERSION_MAJOR >= 3
-int mbedtls_pk_load_file(const char *path, unsigned char **buf, size_t *n);
-#endif
-
-#define MAX_BUFFER_SIZE 4096 /* for RSA 4096 bit key */
 
 static size_t word_padded(size_t input)
 {
@@ -125,159 +103,6 @@ int split_extensions(uint32_t *input, size_t input_size, psa_tlv_t **extensions[
     return 0;
 }
 
-int load_secret_key(const char *key_file, uint8_t type, uint8_t **key, size_t *key_size) {
-    unsigned char *base64;
-    size_t base64_size, bits;
-    psa_key_type_t key_type = 0;
-
-    int rc = mbedtls_pk_load_file(key_file, &base64, &base64_size);
-    if (rc != 0) {
-        PSA_ADAC_LOG_ERR("sdm", "Error calling mbedtls_pk_load_file(%s)\n", key_file);
-        return rc;
-    }
-
-    *key = malloc(base64_size);
-    if (*key != NULL) {
-        *key_size = 0;
-        rc = mbedtls_base64_decode(*key, base64_size, key_size, base64, base64_size);
-        if (rc != 0) {
-            PSA_ADAC_LOG_ERR("sdm", "Error calling mbedtls_base64_decode, error code %d\n", rc);
-            free(*key);
-        }
-    } else {
-        rc = -1;
-    }
-
-    mbedtls_free(base64);
-    return rc;
-}
-
-int import_private_key(const char *key_file, uint8_t *type, psa_key_handle_t *handle)
-{
-    mbedtls_pk_context pk;
-    psa_status_t crypto_ret;
-    int rc;
-    uint8_t buffer[MAX_BUFFER_SIZE];
-    int key_type, bit_len, key_len;
-    int p_size, offset = 0;
-    psa_key_attributes_t attributes = PSA_KEY_ATTRIBUTES_INIT;
-
-    mbedtls_pk_init(&pk);
-
-#if MBEDTLS_VERSION_MAJOR >= 3
-    rc = mbedtls_pk_parse_keyfile(&pk, key_file, NULL, mbedtls_psa_get_random,
-                                  MBEDTLS_PSA_RANDOM_STATE);
-#else
-    rc = mbedtls_pk_parse_keyfile(&pk, key_file, NULL);
-#endif
-    if (rc < 0) {
-        PSA_ADAC_LOG_ERR("sdm", "Error loading key file '%s'\n", key_file);
-        return rc;
-    }
-
-    key_type = mbedtls_pk_get_type(&pk);
-    bit_len = mbedtls_pk_get_bitlen(&pk);
-    key_len = mbedtls_pk_write_key_der(&pk, buffer, sizeof(buffer));
-    if (key_len < 0) {
-        PSA_ADAC_LOG_ERR("sdm", "Error serializing key\n");
-        return rc;
-    }
-
-    if (key_type == MBEDTLS_PK_RSA) {
-        psa_set_key_usage_flags(&attributes, PSA_KEY_USAGE_SIGN_HASH);
-        psa_set_key_type(&attributes, PSA_KEY_TYPE_RSA_KEY_PAIR);
-        psa_set_key_algorithm(&attributes, PSA_ALG_RSA_PSS(PSA_ALG_ANY_HASH));
-        psa_set_key_bits(&attributes, bit_len);
-
-        if (bit_len == 3072) {
-            PSA_ADAC_LOG_DEBUG("sdm", "Importing RSA 3072-bit key\n");
-            *type = RSA_3072_SHA256;
-        } else if (bit_len == 4096) {
-            PSA_ADAC_LOG_DEBUG("sdm", "Importing RSA 4096-bit key\n");
-            *type = RSA_4096_SHA256;
-        } else {
-            PSA_ADAC_LOG_ERR("sdm", "Invalid key size (%d)\n", bit_len);
-            return -1;
-        }
-
-        /* mbedtls_pk_write_key_der function write from the end of the data buffer,
-         * hence key is end-aligned to the buffer
-         */
-        crypto_ret = psa_import_key(&attributes, buffer + sizeof(buffer) - key_len, key_len, handle);
-    } else if ((key_type == MBEDTLS_PK_ECKEY) || (key_type == MBEDTLS_PK_ECDSA)) {
-        psa_set_key_usage_flags(&attributes, PSA_KEY_USAGE_SIGN_HASH);
-        psa_set_key_bits(&attributes, bit_len);
-
-        if (bit_len == 256) {
-            PSA_ADAC_LOG_DEBUG("sdm", "Importing EC P-256 key\n");
-            psa_set_key_type(&attributes, PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_SECP_R1));
-            psa_set_key_algorithm(&attributes, PSA_ALG_DETERMINISTIC_ECDSA(PSA_ALG_SHA_256));
-            p_size = 32;
-            offset = 7;
-            *type = ECDSA_P256_SHA256;
-        } else if (bit_len == 384) {
-            PSA_ADAC_LOG_DEBUG("sdm", "Importing EC P-384 key\n");
-            psa_set_key_type(&attributes, PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_SECP_R1));
-            psa_set_key_algorithm(&attributes, PSA_ALG_DETERMINISTIC_ECDSA(PSA_ALG_SHA_384));
-            p_size = 48;
-            offset = 8;
-            *type = ECDSA_P384_SHA384;
-        } else if (bit_len == 521) {
-            PSA_ADAC_LOG_DEBUG("sdm", "Importing EC P-521 key\n");
-            psa_set_key_type(&attributes, PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_SECP_R1));
-            psa_set_key_algorithm(&attributes, PSA_ALG_DETERMINISTIC_ECDSA(PSA_ALG_SHA_512));
-            psa_set_key_bits(&attributes, 521);
-            p_size = 66;
-            offset = 8;
-            *type = ECDSA_P521_SHA512;
-        } else {
-            PSA_ADAC_LOG_ERR("sdm", "Invalid curve size (%d)\n", bit_len);
-            return -1;
-        }
-
-        /* Use below while debug -
-         * PSA_ADAC_LOG_DUMP("sdm", "key", buffer + sizeof(buffer) - key_len + offset, p_size);
-         */
-        /* mbedtls_pk_write_key_der function write from the end of the data buffer,
-         * hence key is end-aligned to the buffer
-         */
-        crypto_ret = psa_import_key(&attributes, buffer + sizeof(buffer) - key_len + offset,
-                                    p_size, handle);
-    } else {
-        PSA_ADAC_LOG_ERR("sdm", "Unsupported algorithm\n");
-        return -1;
-    }
-
-    return crypto_ret;
-}
-
-int load_trust_chain(const char *chain_file, uint8_t **chain, size_t *chain_size) {
-    unsigned char *base64;
-    size_t base64_size;
-    int rc;
-
-    rc = mbedtls_pk_load_file(chain_file, &base64, &base64_size);
-    if (rc != 0) {
-        PSA_ADAC_LOG_ERR("sdm", "Error calling mbedtls_pk_load_file(%s)\n", chain_file);
-        return rc;
-    }
-
-    *chain = malloc(base64_size);
-    if (*chain != NULL) {
-        *chain_size = 0;
-        rc = mbedtls_base64_decode(*chain, base64_size, chain_size, base64, base64_size);
-        if (rc != 0) {
-            PSA_ADAC_LOG_ERR("sdm", "Error calling mbedtls_base64_decode, error code %d\n", rc);
-            free(*chain);
-        }
-    } else {
-        rc = -1;
-    }
-
-    mbedtls_free(base64);
-    return rc;
-}
-
 int load_trust_rotpk(const char *chain_file, psa_algorithm_t alg,
                      uint8_t *rotpk, size_t buffer_size, size_t *rotpk_size, uint8_t *rotpk_type) {
     size_t chain_size, root_size = 0, pubkey_size = 0, exts_count = 0;
@@ -326,4 +151,226 @@ int load_trust_rotpk(const char *chain_file, psa_algorithm_t alg,
     return status;
 }
 
-#endif /* #if defined(MBEDTLS_FS_IO) */
+psa_status_t psa_adac_sign_token(uint8_t challenge[], size_t challenge_size, uint8_t signature_type,
+                                 uint8_t exts[], size_t exts_size, uint8_t *fragment[],
+                                 size_t *fragment_size, uint8_t req_perms[],
+                                 psa_key_handle_t handle, uint8_t *key, size_t key_size)
+{
+    uint8_t hash[PSA_HASH_MAX_SIZE], *sig, *ext_hash, *_fragment;
+    size_t token_size, hash_size, sig_size, body_size, tbs_size, ext_hash_size;
+    psa_algorithm_t hash_algo, sig_algo;
+    psa_status_t status;
+    size_t ign = 0;
+
+    if (signature_type == ECDSA_P256_SHA256) {
+#ifdef PSA_ADAC_EC_P256
+        token_size = sizeof(token_p256_t) + exts_size;
+        _fragment = (uint8_t *) calloc(1, token_size + sizeof(psa_tlv_t));
+        token_p256_t *token = (token_p256_t *) (_fragment + sizeof(psa_tlv_t));
+        tbs_size = token->signature - (uint8_t *) token;
+        body_size = sizeof(*token);
+        sig = token->signature;
+        sig_size = sizeof(token->signature);
+        hash_algo = ECDSA_P256_HASH_ALGORITHM;
+        sig_algo = ECDSA_P256_SIGN_ALGORITHM;
+        ext_hash = token->extensions_hash;
+        ext_hash_size = sizeof(token->extensions_hash);
+#else
+        return PSA_ERROR_NOT_SUPPORTED;
+#endif /* PSA_ADAC_EC_P256 */
+    } else if (signature_type == ECDSA_P384_SHA384) {
+#ifdef PSA_ADAC_EC_P384
+        token_size = sizeof(token_p384_t) + exts_size;
+        _fragment = (uint8_t *) calloc(1, token_size + sizeof(psa_tlv_t));
+        token_p384_t *token = (token_p384_t *) (_fragment + sizeof(psa_tlv_t));
+        tbs_size = token->signature - (uint8_t *) token;
+        body_size = sizeof(*token);
+        sig = token->signature;
+        sig_size = sizeof(token->signature);
+        hash_algo = ECDSA_P384_HASH_ALGORITHM;
+        sig_algo = ECDSA_P384_SIGN_ALGORITHM;
+        ext_hash = token->extensions_hash;
+        ext_hash_size = sizeof(token->extensions_hash);
+#else
+        return PSA_ERROR_NOT_SUPPORTED;
+#endif /* PSA_ADAC_EC_P384 */
+    } else if (signature_type == ECDSA_P521_SHA512) {
+#ifdef PSA_ADAC_EC_P521
+        token_size = sizeof(token_p521_t) + exts_size;
+        _fragment = (uint8_t *) calloc(1, token_size + sizeof(psa_tlv_t));
+        token_p521_t *token = (token_p521_t *) (_fragment + sizeof(psa_tlv_t));
+        tbs_size = token->signature - (uint8_t *) token;
+        body_size = sizeof(*token);
+        sig = token->signature;
+        sig_size = sizeof(token->signature);
+        hash_algo = ECDSA_P521_HASH_ALGORITHM;
+        sig_algo = ECDSA_P521_SIGN_ALGORITHM;
+        ext_hash = token->extensions_hash;
+        ext_hash_size = sizeof(token->extensions_hash);
+#else
+        return PSA_ERROR_NOT_SUPPORTED;
+#endif /* PSA_ADAC_EC_P521 */
+    } else if (signature_type == RSA_3072_SHA256) {
+#ifdef PSA_ADAC_RSA3072
+        body_size = sizeof(token_rsa3072_t);
+        token_size = sizeof(token_rsa3072_t) + exts_size;
+        _fragment = (uint8_t *) calloc(1, token_size + sizeof(psa_tlv_t));
+        token_rsa3072_t *token = (token_rsa3072_t *) (_fragment + sizeof(psa_tlv_t));
+        tbs_size = token->signature - (uint8_t *) token;
+        sig = token->signature;
+        sig_size = sizeof(token->signature);
+        hash_algo = RSA_3072_HASH_ALGORITHM;
+        sig_algo = RSA_3072_SIGN_ALGORITHM;
+        ext_hash = token->extensions_hash;
+        ext_hash_size = sizeof(token->extensions_hash);
+#else
+        return PSA_ERROR_NOT_SUPPORTED;
+#endif /* PSA_ADAC_RSA3072 */
+    } else if (signature_type == RSA_4096_SHA256) {
+#ifdef PSA_ADAC_RSA4096
+        token_size = sizeof(token_rsa4096_t) + exts_size;
+        _fragment = (uint8_t *) calloc(1, token_size + sizeof(psa_tlv_t));
+        token_rsa4096_t *token = (token_rsa4096_t *) (_fragment + sizeof(psa_tlv_t));
+        tbs_size = token->signature - (uint8_t *) token;
+        body_size = sizeof(*token);
+        sig = token->signature;
+        sig_size = sizeof(token->signature);
+        hash_algo = RSA_4096_HASH_ALGORITHM;
+        sig_algo = RSA_4096_SIGN_ALGORITHM;
+        ext_hash = token->extensions_hash;
+        ext_hash_size = sizeof(token->extensions_hash);
+#else
+        return PSA_ERROR_NOT_SUPPORTED;
+#endif /* PSA_ADAC_RSA4096 */
+    } else if (signature_type == ED_25519_SHA512) {
+#ifdef PSA_ADAC_ED25519
+        token_size = sizeof(token_ed255_t) + exts_size;
+        _fragment = (uint8_t *) calloc(1, token_size + sizeof(psa_tlv_t));
+        token_ed255_t *token = (token_ed255_t *) (_fragment + sizeof(psa_tlv_t));
+        tbs_size = token->signature - (uint8_t *) token;
+        body_size = sizeof(*token);
+        sig = token->signature;
+        sig_size = sizeof(token->signature);
+        hash_algo = EDDSA_ED25519_HASH_ALGORITHM;
+        sig_algo = EDDSA_ED25519_SIGN_ALGORITHM;
+        ext_hash = token->extensions_hash;
+        ext_hash_size = sizeof(token->extensions_hash);
+#else
+        return PSA_ERROR_NOT_SUPPORTED;
+#endif /* PSA_ADAC_ED25519 */
+    } else if (signature_type == ED_448_SHAKE256) {
+#ifdef PSA_ADAC_ED448
+        token_size = sizeof(token_ed448_t) + exts_size;
+        _fragment = (uint8_t *) calloc(1, token_size + sizeof(psa_tlv_t));
+        token_ed448_t *token = (token_ed448_t *) (_fragment + sizeof(psa_tlv_t));
+        tbs_size = token->signature - (uint8_t *) token;
+        body_size = sizeof(*token);
+        sig = token->signature;
+        sig_size = sizeof(token->signature);
+        hash_algo = EDDSA_ED448_HASH_ALGORITHM;
+        sig_algo = EDDSA_ED448_SIGN_ALGORITHM;
+        ext_hash = token->extensions_hash;
+        ext_hash_size = sizeof(token->extensions_hash);
+#else
+        return PSA_ERROR_NOT_SUPPORTED;
+#endif /* PSA_ADAC_ED448 */
+    } else if (signature_type == SM_SM2_SM3) {
+#ifdef PSA_ADAC_SM2
+        token_size = sizeof(token_sm2sm3_t) + exts_size;
+        _fragment = (uint8_t *) calloc(1, token_size + sizeof(psa_tlv_t));
+        token_sm2sm3_t *token = (token_sm2sm3_t *) (_fragment + sizeof(psa_tlv_t));
+        tbs_size = token->signature - (uint8_t *) token;
+        body_size = sizeof(*token);
+        sig = token->signature;
+        sig_size = sizeof(token->signature);
+        hash_algo = SM2_SM3_HASH_ALGORITHM;
+        sig_algo = SM2_SM3_SIGN_ALGORITHM;
+        ext_hash = token->extensions_hash;
+        ext_hash_size = sizeof(token->extensions_hash);
+#else
+        return PSA_ERROR_NOT_SUPPORTED;
+#endif /* PSA_ADAC_SM2 */
+    } else if (signature_type == CMAC_AES) {
+#ifdef PSA_ADAC_CMAC
+        token_size = sizeof(token_cmac_t) + exts_size;
+        _fragment = (uint8_t *) calloc(1, token_size + sizeof(psa_tlv_t));
+        token_cmac_t *token = (token_cmac_t *) (_fragment + sizeof(psa_tlv_t));
+        tbs_size = token->signature - (uint8_t *) token;
+        body_size = sizeof(*token);
+        sig = token->signature;
+        sig_size = sizeof(token->signature);
+        hash_algo = CMAC_HASH_ALGORITHM;
+        sig_algo = CMAC_SIGN_ALGORITHM;
+        ext_hash = token->extensions_hash;
+        ext_hash_size = sizeof(token->extensions_hash);
+#else
+        return PSA_ERROR_NOT_SUPPORTED;
+#endif /* PSA_ADAC_CMAC */
+    } else if (signature_type == HMAC_SHA256) {
+#ifdef PSA_ADAC_HMAC
+        token_size = sizeof(token_hmac_t) + exts_size;
+        _fragment = (uint8_t *) calloc(1, token_size + sizeof(psa_tlv_t));
+        token_hmac_t *token = (token_hmac_t *) (_fragment + sizeof(psa_tlv_t));
+        tbs_size = token->signature - (uint8_t *) token;
+        body_size = sizeof(*token);
+        sig = token->signature;
+        sig_size = sizeof(token->signature);
+        hash_algo = HMAC_HASH_ALGORITHM;
+        sig_algo = HMAC_SIGN_ALGORITHM;
+        ext_hash = token->extensions_hash;
+        ext_hash_size = sizeof(token->extensions_hash);
+#else
+        return PSA_ERROR_NOT_SUPPORTED;
+#endif /* PSA_ADAC_HMAC */
+    } else {
+        return PSA_ERROR_NOT_SUPPORTED;
+    }
+
+    ((psa_tlv_t *) _fragment)->_reserved = 0x0;
+    ((psa_tlv_t *) _fragment)->type_id = PSA_BINARY_TOKEN;
+    ((psa_tlv_t *) _fragment)->length_in_bytes = token_size;
+
+    token_header_t *token = (token_header_t *) (_fragment + sizeof(psa_tlv_t));
+    token->format_version.major = ADAC_TOKEN_MAJOR;
+    token->format_version.minor = ADAC_TOKEN_MINOR;
+    token->signature_type = signature_type;
+    token->extensions_bytes = exts_size;
+
+    if (req_perms != NULL) {
+        memcpy((void*) (token->requested_permissions), req_perms, PERMISSION_BITS / 8);
+    } else {
+        memset((void*) (token->requested_permissions), 0xFF, PERMISSION_BITS / 8);
+    }
+
+    if (exts_size > 0) {
+        /* FIXME: Support PSA_ALG_CMAC */
+        psa_adac_hash(hash_algo, exts, exts_size, ext_hash, ext_hash_size, &hash_size);
+        memcpy((void *) (token + body_size), exts, exts_size);
+    } else {
+        memset((void *) ext_hash, 0, ext_hash_size);
+    }
+
+    const uint8_t *inputs[2] = {_fragment + sizeof(psa_tlv_t), challenge};
+    size_t input_sizes[2] = {tbs_size, challenge_size};
+
+#if defined (PSA_ADAC_CMAC) || defined(PSA_ADAC_HMAC)
+    if ((sig_algo == CMAC_SIGN_ALGORITHM) || (sig_algo == HMAC_SIGN_ALGORITHM)) {
+        status = psa_adac_mac_sign(sig_algo, inputs, input_sizes, 2, key, key_size,
+                                   sig, sig_size, &ign);
+    } else {
+#endif
+        status = psa_adac_pki_sign(sig_algo, hash_algo, inputs, input_sizes, 2, handle,
+                                   sig, sig_size, &ign);
+#if defined (PSA_ADAC_CMAC) || defined(PSA_ADAC_HMAC)
+    }
+#endif
+
+    if (PSA_SUCCESS != status) {
+        PSA_ADAC_LOG_ERR("token", "Error signing token (%d)\n", status);
+    } else {
+        *fragment = _fragment;
+        *fragment_size = token_size + sizeof(psa_tlv_t);
+    }
+
+    return status;
+}

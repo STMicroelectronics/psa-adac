@@ -14,7 +14,6 @@ target_include_directories(psa_adac_sdm
 
 list(APPEND PSA_ADAC_SDM_SRC
     ${PSA_ADAC_ROOT}/psa-adac/sdm/src/psa_adac_sdm.c
-    ${PSA_ADAC_ROOT}/psa-adac/sdm/src/sdm_token.c
 )
 
 target_sources(psa_adac_sdm

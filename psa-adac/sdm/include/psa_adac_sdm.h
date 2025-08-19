@@ -8,14 +8,7 @@
 #ifndef __PSA_ADAC_SDM_H__
 #define __PSA_ADAC_SDM_H__
 
-#if defined(MBEDTLS_CONFIG_FILE)
-#include MBEDTLS_CONFIG_FILE
-#endif
-
 #include "psa_adac.h"
-
-#if defined(MBEDTLS_FS_IO)
-
 
 #ifdef __cplusplus
 extern "C" {
@@ -53,45 +46,6 @@ int split_tlv_static(uint32_t *input, size_t input_size, psa_tlv_t **tlvs,
  */
 int split_extensions(uint32_t *input, size_t input_size, psa_tlv_t **extensions[],
                      size_t *extension_count);
-
-/**
- * \brief Loads the key from the input key file
- *
- * \param[in]  key_file Pointer to input key file path.
- * \param[out] type     Pointer to the output key type.
- * \param[out] handle   Pointer to output key id.
- *
- * \return 0 on success, non-zero otherwise
- *
- */
-int import_private_key(const char *key_file, uint8_t *type, psa_key_handle_t *handle);
-
-/**
- * \brief Loads the secret key from input file (for symmetric key authentication)
- *
- * \param[in]  key_file Pointer to input key file path.
- * \param[in]  type     Input key type.
- * \param[out] key      Double pointer to output secret key.
- * \param[out] key_size Pointer to size of output key in bytes.
- *
- * \return 0 on success, non-zero otherwise
- *
- */
-int load_secret_key(const char *key_file, uint8_t type, uint8_t **key, size_t *key_size);
-
-/**
- * \brief Loads the chain of trust.
- *        An example trust chain may be composed of leaf certificate, zero or more intermediary
- *        certificates, and ends in a root certificate.
- *
- * \param[in]  chain_file Pointer to chain file path.
- * \param[out] chain      Double pointer to the decoded base64 formatted input chain data buffer.
- * \param[out] chain_size Pointer to the size of the chain.
- *
- * \return 0 on success, non-zero otherwise
- *
- */
-int load_trust_chain(const char *chain_file, uint8_t **chain, size_t *chain_size);
 
 /**
  * \brief Loads root of trust public key.
@@ -138,7 +92,5 @@ psa_status_t psa_adac_sign_token(uint8_t challenge[], size_t challenge_size, uin
 #ifdef __cplusplus
 }
 #endif
-
-#endif /* #if defined(MBEDTLS_FS_IO) */
 
 #endif /* __PSA_ADAC_SDM_H__ */

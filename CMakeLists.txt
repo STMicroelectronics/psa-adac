@@ -50,6 +50,7 @@ add_subdirectory(${PSA_ADAC_ROOT}/psa-adac/core adac_core)
 add_subdirectory(${PSA_ADAC_ROOT}/psa-adac/sda adac_sda)
 add_subdirectory(${PSA_ADAC_TARGET_PATH} adac_platform)
 add_subdirectory(${PSA_ADAC_ROOT}/psa_crypto)
+add_subdirectory(${PSA_ADAC_ROOT}/psa_crypto_sdm)
 
 target_link_libraries(${PROJECT_NAME}
     PUBLIC

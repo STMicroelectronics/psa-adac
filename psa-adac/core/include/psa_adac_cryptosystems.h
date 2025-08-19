@@ -14,6 +14,8 @@
 
 #include <psa/crypto.h>
 
+#include "psa_adac_config.h"
+
 #ifdef PSA_ADAC_EC_P256
 
 /** \addtogroup ecdsap256
