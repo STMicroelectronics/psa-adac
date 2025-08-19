@@ -5,11 +5,13 @@
 
 add_library(psa_adac_core STATIC)
 
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/include/psa_adac_config.h.in ${CMAKE_CURRENT_SOURCE_DIR}/include/psa_adac_config.h)
+configure_file(include/psa_adac_config.h.in psa_adac_config.h)
+include_directories(${CMAKE_CURRENT_BINARY_DIR})
 
 target_include_directories(psa_adac_core
     PUBLIC
         ${PSA_ADAC_ROOT}/psa-adac/core/include
+        ${CMAKE_CURRENT_BINARY_DIR}
     PRIVATE
         ${PSA_ADAC_MBEDTLS_INCLUDE}
         ${PSA_ADAC_ROOT}/transport_layer/include
