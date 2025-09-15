@@ -1,6 +1,8 @@
 /*
- * Copyright (c) 2020-2023 Arm Limited. All rights reserved.
+ * SPDX-FileCopyrightText: Copyright The TrustedFirmware-M Contributors
+ *
  * SPDX-License-Identifier: BSD-3-Clause
+ *
  */
 
 #ifndef __PSA_ADAC_PLATFORM_H__
@@ -23,6 +25,9 @@ extern "C" {
 #define SDM_MEMORY_WINDOW_SIZE MUSCA_B1_SRAM_S_SIZE
 #define PSA_ADAC_TRANSPORT_OWN_MEMORY
 #define PSA_ADAC_AUTHENTICATOR_IMPLICIT_TRANSPORT
+
+#define tfm_to_psa_adac_platform_secure_debug tfm_to_psa_adac_musca_b1_secure_debug
+
 
 /*
  * From tf-m to psa-adac.

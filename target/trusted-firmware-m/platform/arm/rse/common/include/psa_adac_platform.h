@@ -1,6 +1,8 @@
 /*
- * Copyright (c) 2022 Arm Limited. All rights reserved.
+ * SPDX-FileCopyrightText: Copyright The TrustedFirmware-M Contributors
+ *
  * SPDX-License-Identifier: BSD-3-Clause
+ *
  */
 
 #ifndef __PSA_ADAC_PLATFORM_H__
@@ -14,6 +16,8 @@ extern "C" {
 
 #define PSA_ADAC_PLATFORM_BANNER "PSA ADAC: Trusted-Firmware-M RSE platform."
 #define PSA_ADAC_AUTHENTICATOR_IMPLICIT_TRANSPORT
+
+#define tfm_to_psa_adac_platform_secure_debug tfm_to_psa_adac_rse_secure_debug
 
 /*
  * From tf-m to psa-adac.
