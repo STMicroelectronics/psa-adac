@@ -51,6 +51,11 @@
                     } \
                 } while (0)
 
+#define ICSR_RXFIS           (1u << 31)                 /* W1C status */
+#define ICSR_RXFIL_SHIFT     16
+#define ICSR_RXFIL_MASK      (0xFu << ICSR_RXFIL_SHIFT) /* bits [19:16] */
+#define ICSR_TXFIL_MASK      (0xFu << 0)                /* bits [3:0] */
+
 /******************************************************************************************************
  *
  * Static declarations
@@ -71,6 +76,8 @@ static icpd_tx_rc_t IComPortTxInt(uint8_t startFlag,
                                   uint8_t *TxBuffer,
                                   size_t TxBufferLength,
                                   size_t *actualLength);
+
+static void sdc600_rx_drain(void);
 
 /******************************************************************************************************
  *
@@ -504,4 +511,62 @@ icpd_rc_t IComPortTerminate(void){
 
     bail:
         return res;
+}
+
+static inline void apbcom_write(uint32_t off, uint32_t val)
+{
+    APBCOM_WRITE_WORD(off, &val);
+}
+static inline uint32_t apbcom_read(uint32_t off)
+{
+    return APBCOM_READ_WORD(off);
+}
+
+/*  Flush latched RX data */
+static void sdc600_rx_drain(void)
+{
+    while ((apbcom_read(APBCOM_REG_SR) >> 16) & 0xFF) {   /* SR.RXF != 0 */
+        (void)apbcom_read(APBCOM_REG_DR);                 /* read one byte (returns 0xAF if empty) */
+    }
+}
+
+void IComPortRxIntInit(void)
+{
+    uint32_t icsr = apbcom_read(APBCOM_REG_ICSR);
+    /*
+     * RX only: RXFIL=1 (generate when FIFO is full == RXFD bytes), TXFIL=0
+     * RXFD=1 on SDC-600, so this means "any byte triggers".
+     */
+    icsr &= ~(ICSR_RXFIL_MASK | ICSR_TXFIL_MASK);
+    icsr |=  (1u << ICSR_RXFIL_SHIFT);      /* RXFIL = 1 (enable) */
+    apbcom_write(APBCOM_REG_ICSR, icsr);
+
+    /* Drain any stale RX byte so W1C isn’t immediately retriggered */
+    sdc600_rx_drain();
+
+    /* Clear any latched RXFIS before enabling the NVIC (W1C; won’t clear if trigger is true). */
+    icsr = apbcom_read(APBCOM_REG_ICSR);
+    apbcom_write(APBCOM_REG_ICSR, icsr | ICSR_RXFIS);
+}
+
+void IComPortDisableAllInterrupts(void)
+{
+    uint32_t icsr = apbcom_read(APBCOM_REG_ICSR);
+    icsr &= ~(ICSR_RXFIL_MASK | ICSR_TXFIL_MASK);   /* RXFIL=0, TXFIL=0  (disable IRQs) */
+    apbcom_write(APBCOM_REG_ICSR, icsr);
+
+    /* Drain & clear status so the collator sees it deasserted */
+    while (((apbcom_read(APBCOM_REG_SR) >> 16) & 0xFFu) != 0u)
+        (void)apbcom_read(APBCOM_REG_DR);           /* pop RX until empty */
+    icsr = apbcom_read(APBCOM_REG_ICSR);
+    apbcom_write(APBCOM_REG_ICSR, icsr | ICSR_RXFIS);   /* W1C */
+}
+
+void IComPortDisableRxInterrupt(void)
+{
+    uint32_t icsr = apbcom_read(APBCOM_REG_ICSR);
+
+    icsr &= ~(ICSR_RXFIL_MASK);        /* RXFIL=0 disables RX IRQ */
+    apbcom_write(APBCOM_REG_ICSR, icsr);
+
 }

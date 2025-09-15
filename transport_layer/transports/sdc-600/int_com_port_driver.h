@@ -109,4 +109,32 @@ icpd_tx_rc_t IComPortTx(uint8_t *TxBuffer, size_t TxBufferLength, size_t *Actual
  */
 icpd_rc_t IComPortTerminate(void);
 
+/**
+ * @brief Initializes the interrupt for the receive (Rx) functionality of the communication port.
+ *
+ * This function sets up the necessary hardware and software configurations to enable
+ * interrupt-driven reception on the communication port. It should be called before
+ * attempting to receive data using interrupts.
+ */
+void IComPortRxIntInit(void);
+
+/**
+ * @brief Disables all interrupts for the communication port.
+ *
+ * This function disables all interrupt sources associated with the communication port,
+ * ensuring that no interrupt events are triggered until re-enabled. It is typically used
+ * during critical sections or when the port needs to be reconfigured safely.
+ */
+void IComPortDisableAllInterrupts(void);
+
+/**
+ * @brief Disables the receive (Rx) interrupt for the ICom port.
+ *
+ * This function disables the interrupt that is triggered when data is received
+ * on the ICom port, preventing further Rx interrupt events until re-enabled.
+ * Typically used when the application needs to temporarily stop processing
+ * incoming data or during shutdown/cleanup procedures.
+ */
+void IComPortDisableRxInterrupt(void);
+
 #endif /* __INT_COM_PORT_DRIVER_H__ */
