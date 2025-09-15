@@ -66,6 +66,33 @@ int psa_adac_platform_check_certificate(uint8_t *crt, size_t crt_size)
     return 0;
 }
 
+int psa_adac_to_tfm_apply_permissions(uint8_t permissions_mask[16])
+{
+    /* This implementation only support coarse-grained secure debug 
+     * unlock (closed/open). Fine-grained access-control can be
+     * supported by defining a mapping from permissions_mask to
+     * dcu_reg_values.
+     */
+    (void)permissions_mask;
+
+    int ret;
+    uint32_t dcu_reg_values[4];
+
+    /* Below values provide same access as when platform is in development
+       life cycle state */
+    dcu_reg_values[0] = 0xffffe7fc;
+    dcu_reg_values[1] = 0x800703ff;
+    dcu_reg_values[2] = 0xffffffff;
+    dcu_reg_values[3] = 0xffffffff;
+
+    ret = crypto_hw_apply_debug_permissions((uint8_t*)dcu_reg_values, 16);
+
+    PSA_ADAC_LOG_INFO("platform", "\r\n\r\n\r debug permission apply is a %s\r\r\r\n\n\n", (ret == 0) ? "success" : "failure");
+
+    return ret;
+}
+
+
 int psa_adac_apply_permissions(uint8_t permissions_mask[16])
 {
     PSA_ADAC_LOG_INFO("platform", "\r\n");
