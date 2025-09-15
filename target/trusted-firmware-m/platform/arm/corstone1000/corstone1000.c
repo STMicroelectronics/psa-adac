@@ -18,7 +18,9 @@ extern size_t discovery_template_len;
 
 void psa_adac_platform_init(void)
 {
-    /* TODO: Code me */
+#ifdef PSA_ADAC_AS_TFM_RUNTIME_SERVICE
+    IComPortRxIntInit();
+#endif /* PSA_ADAC_AS_TFM_RUNTIME_SERVICE */
 }
 
 size_t psa_adac_platform_discovery(uint8_t *reply, size_t reply_size)
