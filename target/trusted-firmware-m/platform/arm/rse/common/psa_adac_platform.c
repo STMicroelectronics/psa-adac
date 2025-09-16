@@ -26,7 +26,9 @@
 
 void psa_adac_platform_init(void)
 {
-    /* TODO: Code me */
+#ifdef PSA_ADAC_AS_TFM_RUNTIME_SERVICE
+    IComPortRxIntInit();
+#endif /* PSA_ADAC_AS_TFM_RUNTIME_SERVICE */
 }
 
 extern uint8_t discovery_template[];

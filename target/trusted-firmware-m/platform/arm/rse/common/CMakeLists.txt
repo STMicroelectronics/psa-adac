@@ -1,8 +1,9 @@
+#-------------------------------------------------------------------------------
+# SPDX-FileCopyrightText: Copyright The TrustedFirmware-M Contributors
 #
-# Copyright (c) 2022 Arm Limited. All rights reserved.
 # SPDX-License-Identifier: BSD-3-Clause
 #
-
+#-------------------------------------------------------------------------------
 set(TFM_SRC_DIR ${CMAKE_SOURCE_DIR})
 
 target_sources(${PROJECT_NAME}
@@ -22,6 +23,11 @@ target_include_directories(${PROJECT_NAME}
         ${PSA_ADAC_MBEDTLS_INCLUDE}
         ${PSA_ADAC_ROOT}/transport_layer/transports
         ${TFM_SRC_DIR}/platform/ext/target/arm/rse/common/partition
+)
+
+target_compile_definitions(${PROJECT_NAME}
+    PRIVATE
+        $<$<BOOL:${PSA_ADAC_AS_TFM_RUNTIME_SERVICE}>:PSA_ADAC_AS_TFM_RUNTIME_SERVICE>
 )
 
 install(FILES
