@@ -1,7 +1,9 @@
+#-------------------------------------------------------------------------------
+# SPDX-FileCopyrightText: Copyright The TrustedFirmware-M Contributors
 #
-# Copyright (c) 2021 Arm Limited. All rights reserved.
 # SPDX-License-Identifier: BSD-3-Clause
 #
+#-------------------------------------------------------------------------------
 
 cmake_minimum_required(VERSION 3.15)
 
@@ -50,7 +52,10 @@ add_subdirectory(${PSA_ADAC_ROOT}/psa-adac/core adac_core)
 add_subdirectory(${PSA_ADAC_ROOT}/psa-adac/sda adac_sda)
 add_subdirectory(${PSA_ADAC_TARGET_PATH} adac_platform)
 add_subdirectory(${PSA_ADAC_ROOT}/psa_crypto)
-add_subdirectory(${PSA_ADAC_ROOT}/psa_crypto_sdm)
+
+if (NOT DEFINED PSA_ADAC_TARGET)
+    add_subdirectory(${PSA_ADAC_ROOT}/psa_crypto_sdm)
+endif()
 
 target_link_libraries(${PROJECT_NAME}
     PUBLIC
