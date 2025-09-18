@@ -1,7 +1,9 @@
+#-------------------------------------------------------------------------------
+# SPDX-FileCopyrightText: Copyright The TrustedFirmware-M Contributors
 #
-# Copyright (c) 2020-2023 Arm Limited. All rights reserved.
 # SPDX-License-Identifier: BSD-3-Clause
 #
+#-------------------------------------------------------------------------------
 
 add_library(psa_adac_core STATIC)
 
@@ -44,4 +46,5 @@ add_library(psa_adac_config INTERFACE)
 target_include_directories(psa_adac_config
     INTERFACE
         ${CMAKE_CURRENT_SOURCE_DIR}/include/
+        ${CMAKE_CURRENT_BINARY_DIR}
 )
