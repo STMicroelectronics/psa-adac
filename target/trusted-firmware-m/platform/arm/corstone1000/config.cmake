@@ -1,7 +1,9 @@
+#-------------------------------------------------------------------------------
+# SPDX-FileCopyrightText: Copyright The TrustedFirmware-M Contributors
 #
-# Copyright (c) 2021 Arm Limited. All rights reserved.
 # SPDX-License-Identifier: BSD-3-Clause
 #
+#-------------------------------------------------------------------------------
 
 set(ARM_SYSTEM_PROCESSOR cortex-m0plus)
 set(ARM_SYSTEM_ARCHITECTURE armv6-m)
@@ -10,5 +12,6 @@ set(ARM_SYSTEM_FP OFF)
 set(PSA_ADAC_EC_P256 ON CACHE BOOL "Enable support for ECDSA P-256")
 set(PSA_ADAC_EC_P521 OFF CACHE BOOL "Enable support for ECDSA P-521")
 set(PSA_ADAC_HW_CRYPTO ON CACHE BOOL "Support for hardware cryptography")
+set(PSA_ADAC_USE_STATIC_PUB_KEYS ON CACHE BOOL "Use statically allocated buffer for public keys")
 
 set(PSA_ADAC_USE_CRYPTOCELL On)
