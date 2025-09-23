@@ -32,7 +32,6 @@ void psa_adac_resume(void);
 void psa_adac_platform_lock(void);
 int psa_adac_platform_check_token(uint8_t *token, size_t token_size);
 int psa_adac_platform_check_certificate(uint8_t *crt, size_t crt_size);
-void psa_adac_platform_init(void);
 int psa_adac_detect_debug_request(void);
 void psa_adac_acknowledge_debug_request(void);
 int psa_adac_apply_permissions(uint8_t permissions_mask[16]);

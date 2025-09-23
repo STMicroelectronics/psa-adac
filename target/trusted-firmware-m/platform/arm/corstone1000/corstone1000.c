@@ -12,6 +12,11 @@
 #include "platform/msg_interface.h"
 #include "demo-anchors.h"
 #include <string.h>
+#include "crypto_hw.h"
+
+#ifdef PSA_ADAC_AS_TFM_RUNTIME_SERVICE
+#include "int_com_port_driver.h"
+#endif /* PSA_ADAC_AS_TFM_RUNTIME_SERVICE */
 
 extern uint8_t discovery_template[];
 extern size_t discovery_template_len;
@@ -70,7 +75,7 @@ int psa_adac_platform_check_certificate(uint8_t *crt, size_t crt_size)
 
 int psa_adac_to_tfm_apply_permissions(uint8_t permissions_mask[16])
 {
-    /* This implementation only support coarse-grained secure debug 
+    /* This implementation only support coarse-grained secure debug
      * unlock (closed/open). Fine-grained access-control can be
      * supported by defining a mapping from permissions_mask to
      * dcu_reg_values.

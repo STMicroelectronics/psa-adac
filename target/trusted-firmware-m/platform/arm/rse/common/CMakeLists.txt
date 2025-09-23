@@ -23,6 +23,7 @@ target_include_directories(${PROJECT_NAME}
         ${PSA_ADAC_MBEDTLS_INCLUDE}
         ${PSA_ADAC_ROOT}/transport_layer/transports
         ${TFM_SRC_DIR}/platform/ext/target/arm/rse/common/partition
+        ${PSA_ADAC_ROOT}/transport_layer/transports/sdc-600
 )
 
 target_compile_definitions(${PROJECT_NAME}

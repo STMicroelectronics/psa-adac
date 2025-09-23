@@ -21,6 +21,11 @@
 #include "rse_debug_after_reset.h"
 #include "lcm_drv.h"
 #include "device_definition.h"
+
+#ifdef PSA_ADAC_AS_TFM_RUNTIME_SERVICE
+#include "int_com_port_driver.h"
+#endif /* PSA_ADAC_AS_TFM_RUNTIME_SERVICE */
+
 #define ROTPK_ANCHOR_ALG PSA_ALG_SHA_512
 #define UINT8_SIZE_IN_BITS  8
 

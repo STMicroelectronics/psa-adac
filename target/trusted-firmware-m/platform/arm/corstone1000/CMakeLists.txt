@@ -20,6 +20,8 @@ target_include_directories(${PROJECT_NAME}
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${PSA_ADAC_MBEDTLS_INCLUDE}
         ${PSA_ADAC_ROOT}/transport_layer/transports
+        ${PSA_ADAC_ROOT}/transport_layer/transports/sdc-600
+
 )
 
 target_compile_definitions(${PROJECT_NAME}

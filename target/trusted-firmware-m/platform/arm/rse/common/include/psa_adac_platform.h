@@ -34,6 +34,13 @@ int tfm_to_psa_adac_rse_secure_debug(uint8_t *secure_debug_rotpk, uint32_t len);
  */
 int psa_adac_to_tfm_apply_permissions(uint8_t permissions_mask[16]);
 
+/*
+ * Platform initialization function for PSA ADAC.
+ * This function should be called during runtime service init to initialize
+ * the PSA ADAC platform-specific components.
+ */
+void psa_adac_platform_init(void);
+
 #ifdef __cplusplus
 }
 #endif

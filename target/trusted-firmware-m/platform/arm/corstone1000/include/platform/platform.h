@@ -31,7 +31,6 @@ adac_status_t psa_adac_change_life_cycle_state(uint8_t *input, size_t input_size
 void psa_adac_close_session(void);
 void psa_adac_resume(void);
 void psa_adac_platform_lock(void);
-void psa_adac_platform_init(void);
 int psa_adac_detect_debug_request(void);
 void psa_adac_acknowledge_debug_request(void);
 
