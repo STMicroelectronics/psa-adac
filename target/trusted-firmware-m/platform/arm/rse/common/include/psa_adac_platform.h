@@ -9,6 +9,7 @@
 #define __PSA_ADAC_PLATFORM_H__
 
 #include <psa_adac_config.h>
+#include <stdbool.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -40,6 +41,11 @@ int psa_adac_to_tfm_apply_permissions(uint8_t permissions_mask[16]);
  * the PSA ADAC platform-specific components.
  */
 void psa_adac_platform_init(void);
+
+/*
+ * Returns true if the device is in debug state, false otherwise.
+ */
+bool tfm_plat_get_debug_state(void);
 
 #ifdef __cplusplus
 }

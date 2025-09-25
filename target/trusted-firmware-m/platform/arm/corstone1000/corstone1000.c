@@ -12,6 +12,7 @@
 #include "platform/msg_interface.h"
 #include "demo-anchors.h"
 #include <string.h>
+#include <stdbool.h>
 #include "crypto_hw.h"
 
 #ifdef PSA_ADAC_AS_TFM_RUNTIME_SERVICE
@@ -159,4 +160,10 @@ int tfm_to_psa_adac_corstone1000_secure_debug(uint8_t *secure_debug_roptpk, uint
 void platform_init(void)
 {
     /* TODO: Code me */
+}
+
+bool tfm_plat_get_debug_state(void)
+{
+    /* TODO: Code me */
+    return false;
 }

@@ -21,6 +21,7 @@
 #include "rse_debug_after_reset.h"
 #include "lcm_drv.h"
 #include "device_definition.h"
+#include "tfm_hal_platform.h"
 
 #ifdef PSA_ADAC_AS_TFM_RUNTIME_SERVICE
 #include "int_com_port_driver.h"
@@ -200,4 +201,9 @@ int tfm_to_psa_adac_rse_secure_debug(uint8_t *secure_debug_roptpk, uint32_t len)
 void platform_init(void)
 {
     /* TODO: Code me */
+}
+
+bool tfm_plat_get_debug_state(void)
+{
+    return (tfm_hal_get_reset_syndrome() & RSE_SWSYN_ENTER_DEBUG_MASK);
 }
