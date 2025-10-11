@@ -97,6 +97,8 @@ request_packet_t *request_packet_receive(response_packet_t *packet)
     while (sdm_memory_window_base[0] != HOST_DONE) {
         /* Loop */
     }
+    PSA_ADAC_LOG_DEBUG("memw", "Received request (data_count=%d)\r\n", (int)r->data_count);
+
     /* TODO: Check size consistency (max vs r->data_count * 4) */
     return r;
 }
