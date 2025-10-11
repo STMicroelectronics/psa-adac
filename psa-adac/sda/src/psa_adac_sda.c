@@ -449,8 +449,10 @@ int authentication_handle(authentication_context_t *auth_ctx) {
             PSA_ADAC_LOG_ERR("auth", "Error sending response: %04x\r\n", ret);
         }
 
-        if ((auth_ctx->state == AUTH_SUCCESS) || (auth_ctx->state == AUTH_FAILURE)) {
-            done = 1;
+        if (((auth_ctx->state == AUTH_SUCCESS) || (auth_ctx->state == AUTH_FAILURE)) && !done) {
+            PSA_ADAC_LOG_INFO("auth", "Authentication result : %s\r\n",
+                               (auth_ctx->state == AUTH_SUCCESS) ? "SUCCESS" : "FAILURE");
+            PSA_ADAC_LOG_INFO("auth", "Waiting for CLOSE/RESUME command to end loop \r\n");
         }
     }
 
