@@ -501,13 +501,6 @@ icpd_rc_t IComPortTerminate(void){
     /* Write LPH2RL flag to the Internal COM Port device TX */
     ICPD_ASSERT(IComSendByte(FLAG_LPH2RL), ICPD_TX_SUCCESS, ICPD_FAIL);
 
-    /* Wait for power‐release from debugger (LPH1RL) */
-    SDC600_LOG_WARN("terminate", "%s: Blocked reading LPH1RL - Power release \r\n", __func__);
-    ICPD_ASSERT(IComPortReadByte(&readByte, BLOCKED, SKIP_ERROR_CHECK), ICPD_RX_SUCCESS, ICPD_FAIL);
-    ICPD_ASSERT(IComPortIsFlag(readByte, FLAG_LPH1RL), true, ICPD_DEBUGGER_NOT_CONNECTED);
-    SDC600_LOG_INFO("terminate", "%s: LPH1RL received\r\n", __func__);
-    /* Acknowledge power release by sending LPH1RL back */
-    ICPD_ASSERT(IComSendByte(FLAG_LPH1RL), ICPD_TX_SUCCESS, ICPD_FAIL);
 
     bail:
         return res;
