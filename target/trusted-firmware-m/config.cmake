@@ -6,7 +6,11 @@ if (NOT DEFINED TFM_PLATFORM)
     Message(FATAL_ERROR "TFM_PLATFORM not defined.")
 endif()
 
-get_filename_component(TFM_PLATFORM_PATH ${CMAKE_CURRENT_SOURCE_DIR}/target/trusted-firmware-m/platform/${TFM_PLATFORM} ABSOLUTE)
+if (NOT DEFINED PSA_ADAC_TFM_PLATFORM)
+    set(PSA_ADAC_TFM_PLATFORM ${TFM_PLATFORM})
+endif()
+
+get_filename_component(TFM_PLATFORM_PATH ${CMAKE_CURRENT_SOURCE_DIR}/target/trusted-firmware-m/platform/${PSA_ADAC_TFM_PLATFORM} ABSOLUTE)
 
 if (NOT EXISTS ${TFM_PLATFORM_PATH})
     Message(FATAL_ERROR "Platform ${TFM_PLATFORM} not supported.")
